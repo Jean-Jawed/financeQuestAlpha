@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils/cn';
 import { AvatarPicker } from './avatar-picker';
 import { PlayerAvatar } from './player-avatar';
 import { XpBar } from '@/components/xp/xp-feedback';
+import { postTutorialAction } from '@/lib/tutorial/store';
 import { CountrySelect, DiceIcon, CountryTag, ExperienceChoice, FIELD_CLASS, useSaveProfile } from './profile-fields';
 import type { CareerStats, ProfileView } from '@/types/profile';
 
@@ -46,6 +47,7 @@ export function ProfilePage({ profile: initial, career }: ProfilePageProps) {
           <CareerSection career={career} />
         </div>
         <PrivacySection profile={profile} onSaved={setProfile} />
+        <TutorialSection />
         <AccountSection profile={profile} />
         <DangerSection profile={profile} />
       </div>
@@ -292,6 +294,41 @@ function PreferencesSection({ profile, onSaved }: EditableProps) {
           </Button>
         </div>
       </form>
+    </Section>
+  );
+}
+
+/** Visite guidée et conseils de premier contact : les revoir */
+function TutorialSection() {
+  const { m } = useI18n();
+  const t = m.tutorial.profile;
+  const { toast } = useToast();
+  const [busy, setBusy] = useState<'reset' | 'reset-hints' | null>(null);
+
+  async function run(action: 'reset' | 'reset-hints') {
+    setBusy(action);
+    const result = await postTutorialAction({ action });
+    setBusy(null);
+    if (result) toast.success(action === 'reset' ? t.tourDone : t.hintsDone);
+    else toast.error(t.failed);
+  }
+
+  return (
+    <Section title={t.title}>
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-xl text-sm text-paper-dim">{t.tourHint}</p>
+          <Button variant="secondary" loading={busy === 'reset'} disabled={busy !== null} onClick={() => run('reset')}>
+            {t.tour}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-xl text-sm text-paper-dim">{t.hintsHint}</p>
+          <Button variant="secondary" loading={busy === 'reset-hints'} disabled={busy !== null} onClick={() => run('reset-hints')}>
+            {t.hints}
+          </Button>
+        </div>
+      </div>
     </Section>
   );
 }

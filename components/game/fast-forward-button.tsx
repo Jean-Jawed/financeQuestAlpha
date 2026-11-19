@@ -10,6 +10,7 @@
 
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { FirstHint } from '@/components/tutorial/first-hint';
 import { Modal, ModalFooter } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { EnamelButton } from '@/components/machine/instruments';
@@ -182,6 +183,7 @@ export function FastForwardButton({ gameId, currentDate, currency, hasShorts, in
             <p className="text-sm text-paper">{t.blocked[bounds.blocked]}</p>
           ) : (
             <div className="space-y-4 text-sm">
+              <FirstHint id="fast-forward" />
               <p className="text-paper-dim">{t.intro}</p>
 
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">

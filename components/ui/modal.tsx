@@ -20,6 +20,8 @@ export interface ModalProps {
   children: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   closeOnBackdrop?: boolean;
+  /** Repère de la visite guidée (components/tutorial/guided-tour.tsx) */
+  dataTour?: string;
 }
 
 // ==========================================
@@ -33,6 +35,7 @@ export function Modal({
   children,
   size = 'md',
   closeOnBackdrop = true,
+  dataTour,
 }: ModalProps) {
   const { m } = useI18n();
   const modalRef = useRef<HTMLDivElement>(null);
@@ -94,6 +97,7 @@ export function Modal({
       {/* Modal */}
       <div
         ref={modalRef}
+        data-tour={dataTour}
         className={cn(
           'certificate relative max-h-[92vh] w-full overflow-y-auto shadow-lift max-sm:rounded-b-none max-sm:rounded-t-2xl sm:max-h-[calc(100vh-2rem)]',
           'animate-rise',

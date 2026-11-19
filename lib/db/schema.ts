@@ -24,7 +24,8 @@ import {
   unique,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
+import { TUTORIAL_STATUSES } from '../tutorial/rules';
 import { GAME_CURRENCIES } from '../game/currency';
 import { GROUP_MODES, GROUP_STATUSES, GROUP_TEMPOS } from '../game/groups';
 import { EXPERIENCE_LEVELS } from '../profile/rules';
@@ -104,6 +105,12 @@ export const users = pgTable('users', {
   profilePublic: boolean('profile_public').default(true).notNull(),
   /** Écran d'accueil après inscription vu ou passé */
   onboardingDoneAt: timestamp('onboarding_done_at', { withTimezone: true }),
+  /** Visite guidée (script 11) : null jamais vue, 'done' terminée, 'skipped' écartée (lib/tutorial) */
+  tutorialStatus: text('tutorial_status', { enum: TUTORIAL_STATUSES }),
+  /** Nombre de « plus tard » opposés à la visite */
+  tutorialDeferrals: integer('tutorial_deferrals').default(0).notNull(),
+  /** Conseils de premier contact déjà lus */
+  hintsSeen: text('hints_seen').array().default(sql`'{}'::text[]`).notNull(),
   nameChangedAt: timestamp('name_changed_at', { withTimezone: true }),
   /** XP (script 09) : compteurs dérivés du journal xp_events (lib/xp) */
   xpTotal: integer('xp_total').default(0).notNull(),

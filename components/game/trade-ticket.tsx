@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EnamelButton } from '@/components/machine/instruments';
 import { PriceChart } from '@/components/game/price-chart';
+import { FirstHint } from '@/components/tutorial/first-hint';
 import { showMedals } from '@/components/game/achievement-medal';
 import { showXp } from '@/components/xp/xp-feedback';
 import { useToast } from '@/hooks/use-toast';
@@ -301,6 +302,8 @@ export function TradeTicket({
           </div>
         )}
 
+        {action === 'short' && <FirstHint id="short" />}
+
         {/* Cours */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -460,7 +463,7 @@ export function TradeTicket({
   }
 
   return (
-    <Modal isOpen onClose={() => !loading && onClose()} title={`${asset.symbol} · ${asset.name}`} size="lg">
+    <Modal isOpen onClose={() => !loading && onClose()} title={`${asset.symbol} · ${asset.name}`} size="lg" dataTour="desk">
       {body}
       <ModalFooter>
         <Button variant="ghost" onClick={onClose} disabled={loading}>

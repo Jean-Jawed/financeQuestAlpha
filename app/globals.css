@@ -284,6 +284,30 @@
     box-shadow: inset 0 0 0 1px #3a3a3a, 0 1px 0 rgb(255 214 160 / 0.2);
   }
 
+  /* Visite guidée : projecteur (voile autour, liseré de laiton qui respire) */
+  .tour-spotlight {
+    box-shadow:
+      0 0 0 2px theme('colors.brass.bright'),
+      0 0 18px 4px rgb(227 196 126 / 0.45),
+      0 0 0 9999px rgb(5 11 9 / 0.62);
+    animation: tour-breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes tour-breathe {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 2px theme('colors.brass.bright'),
+        0 0 18px 4px rgb(227 196 126 / 0.45),
+        0 0 0 9999px rgb(5 11 9 / 0.62);
+    }
+    50% {
+      box-shadow:
+        0 0 0 2px theme('colors.brass.shine'),
+        0 0 28px 8px rgb(227 196 126 / 0.6),
+        0 0 0 9999px rgb(5 11 9 / 0.62);
+    }
+  }
+
   /* Filigranes posés à cheval sur un cadre */
   .ornament {
     position: absolute;

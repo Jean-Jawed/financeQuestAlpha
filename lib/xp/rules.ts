@@ -33,6 +33,8 @@ export const XP = {
   firstScenario: 100,
   firstGroupMode: 75,
   firstCrisis: 50,
+  /** Visite guidée menée jusqu'au bout (une fois par compte) */
+  tutorial: 50,
   // Partie
   gameCreated: 10,
   bankrupt: 20,
