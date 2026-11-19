@@ -102,7 +102,11 @@ function sameBox(a: Box | null, b: Box | null): boolean {
   );
 }
 
-/** Place de la note : à côté d'une cible haute, sinon dessous ou dessus, sinon contre un bord */
+/**
+ * Place de la note, sans jamais couvrir la cible tant que l'écran le permet :
+ * à côté d'une cible haute, sinon dessous, dessus, à droite, à gauche ;
+ * en dernier recours, contre le bord opposé à la cible
+ */
 function placeNote(box: Box | null, note: { width: number; height: number }): { top: number; left: number } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -113,20 +117,33 @@ function placeNote(box: Box | null, note: { width: number; height: number }): { 
 
   const bottom = box.top + box.height;
   const right = box.left + box.width;
-
-  // Cible haute (carnet, portefeuille) : la note se pose à côté
-  if (box.height > vh * 0.5) {
-    if (vw - right >= note.width + 2 * GUTTER) return { top: clampTop(box.top), left: right + GUTTER };
-    if (box.left >= note.width + 2 * GUTTER) return { top: clampTop(box.top), left: box.left - note.width - GUTTER };
-  }
-
   const centered = clampLeft(box.left + box.width / 2 - note.width / 2);
-  if (vh - bottom >= note.height + 2 * GUTTER) return { top: bottom + 12, left: centered };
-  if (box.top >= note.height + 2 * GUTTER) return { top: box.top - 12 - note.height, left: centered };
+  const middle = clampTop(box.top + box.height / 2 - note.height / 2);
 
-  // Pas la place : contre le bord opposé à la cible
+  const below = vh - bottom >= note.height + 2 * GUTTER && { top: bottom + 12, left: centered };
+  const above = box.top >= note.height + 2 * GUTTER && { top: box.top - 12 - note.height, left: centered };
+  const onRight = vw - right >= note.width + 2 * GUTTER && { top: middle, left: right + GUTTER };
+  const onLeft = box.left >= note.width + 2 * GUTTER && { top: middle, left: box.left - note.width - GUTTER };
+
+  const order = box.height > vh * 0.5 ? [onRight, onLeft, below, above] : [below, above, onRight, onLeft];
+  const fit = order.find(Boolean);
+  if (fit) return fit;
+
   const targetLow = box.top + box.height / 2 > vh / 2;
   return { top: targetLow ? GUTTER : vh - note.height - GUTTER, left: centered };
+}
+
+/** Bas des bandeaux collants (en-tête du site, bandeau du joueur sur téléphone) */
+function stickyOffset(): number {
+  let offset = 0;
+  for (const el of Array.from(document.querySelectorAll('header, [data-tour="value"]'))) {
+    const style = getComputedStyle(el);
+    if (style.position === 'sticky' || style.position === 'fixed') {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= 1 + offset && rect.bottom > offset) offset = Math.max(offset, rect.bottom);
+    }
+  }
+  return offset;
 }
 
 // ==========================================
@@ -307,11 +324,13 @@ function Spotlight({ targets, layout, children }: { targets?: string[]; layout: 
     const timer = window.setTimeout(() => {
       const found = findTarget(targets);
       if (!found) return;
-      const style = getComputedStyle(found.el);
-      if (style.position === 'fixed') return;
-      const el = style.display === 'contents' ? found.el.firstElementChild : found.el;
-      const tall = found.box.height > window.innerHeight * 0.6;
-      el?.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
+      // Cible fixe ou collante (barre d'action, bandeau) : déjà à l'écran
+      const position = getComputedStyle(found.el).position;
+      if (position === 'fixed' || position === 'sticky' || found.el.closest('[role="dialog"]')) return;
+      const offset = stickyOffset();
+      const room = window.innerHeight - offset;
+      const wanted = found.box.height > room - 2 * GUTTER ? offset + GUTTER : offset + (room - found.box.height) / 2;
+      window.scrollBy({ top: found.box.top - wanted, behavior: 'smooth' });
     }, 80);
     return () => window.clearTimeout(timer);
   }, [targets]);
@@ -352,7 +371,7 @@ function Spotlight({ targets, layout, children }: { targets?: string[]; layout: 
     <div className="pointer-events-none fixed inset-0 z-[60]">
       {box ? (
         <div
-          className="tour-spotlight absolute rounded-xl transition-[top,left,width,height] duration-300 ease-out"
+          className="tour-spotlight absolute animate-fade rounded-xl"
           style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
           aria-hidden
         />

@@ -466,7 +466,7 @@ export function GameView({ gameId }: { gameId: string }) {
           <h1 className="font-display text-2xl font-semibold text-paper md:text-3xl">
             {fmt(m.game.openedOn, { date: f.date(game.startDate) })}
           </h1>
-          {isDesktop && <HelpMenu />}
+          {isDesktop && <HelpMenu withLabel />}
         </div>
       </div>
       <dl className="flex flex-wrap gap-5 text-right">

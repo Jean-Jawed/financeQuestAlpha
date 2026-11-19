@@ -991,6 +991,8 @@ export const ui: UiMessages = {
       button: 'Help and glossary',
       title: 'Game help',
       tour: 'Replay the guided tour',
+      tourLabel: 'Guided tour',
+      short: 'Help',
       tourHint: '2 minutes, on your current game',
       lexicon: 'Glossary',
       faq: 'All frequently asked questions',

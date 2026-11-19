@@ -14,7 +14,10 @@ import { useI18n } from '@/lib/i18n/client';
 import { useTutorial } from '@/lib/tutorial/store';
 import { cn } from '@/lib/utils/cn';
 
-export function HelpMenu({ className }: { className?: string }) {
+/**
+ * @param withLabel - « ? Aide » en plaque (bureau) ; sinon pastille « ? » seule
+ */
+export function HelpMenu({ className, withLabel = false }: { className?: string; withLabel?: boolean }) {
   const { m, href } = useI18n();
   const t = m.tutorial;
   const start = useTutorial((s) => s.start);
@@ -29,18 +32,29 @@ export function HelpMenu({ className }: { className?: string }) {
         aria-label={t.help.button}
         title={t.help.button}
         className={cn(
-          'plate !px-0 h-8 w-8 shrink-0 justify-center rounded-full font-display text-base font-bold before:hidden after:hidden',
+          withLabel
+            ? 'plate h-8 shrink-0 font-label text-xs font-semibold uppercase tracking-label'
+            : 'plate !px-0 h-8 w-8 shrink-0 justify-center rounded-full font-display text-base font-bold before:hidden after:hidden',
           className
         )}
       >
-        ?
+        {withLabel ? (
+          <>
+            <span className="font-display text-sm font-bold normal-case" aria-hidden>
+              ?
+            </span>
+            {t.help.short}
+          </>
+        ) : (
+          '?'
+        )}
       </button>
 
       <Modal isOpen={open} onClose={() => setOpen(false)} title={t.help.title} size="lg">
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-ink/40 p-4">
             <div>
-              <p className="text-paper">{t.help.tour}</p>
+              <p className="text-paper">{t.help.tourLabel}</p>
               <p className="text-xs text-paper-dim">{t.help.tourHint}</p>
             </div>
             <EnamelButton

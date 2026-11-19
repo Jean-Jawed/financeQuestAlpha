@@ -992,6 +992,8 @@ export const ui = {
       button: 'Aide et lexique',
       title: 'Aide de la partie',
       tour: 'Revoir la visite guidée',
+      tourLabel: 'Visite guidée',
+      short: 'Aide',
       tourHint: '2 minutes, sur votre partie en cours',
       lexicon: 'Lexique',
       faq: 'Toutes les questions fréquentes',
