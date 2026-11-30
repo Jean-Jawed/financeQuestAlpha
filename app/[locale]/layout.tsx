@@ -11,6 +11,7 @@ import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { localizePath } from '@/lib/i18n/paths';
 import { JsonLd } from '@/components/seo/json-ld';
 import { PwaStarter } from '@/components/pwa/install';
+import { Analytics } from '@vercel/analytics/next';
 import { wikidataThings } from '@/lib/wikidata';
 import { absoluteUrl, getSiteUrl, pageMetadata } from '@/lib/seo';
 import '../globals.css';
@@ -121,6 +122,8 @@ export default async function LocaleLayout({
           <PwaStarter />
           {children}
         </I18nProvider>
+        {/* Vercel Analytics : pages vues, actif seulement une fois déployé sur Vercel */}
+        <Analytics />
       </body>
     </html>
   );

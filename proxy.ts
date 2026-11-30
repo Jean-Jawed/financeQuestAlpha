@@ -194,8 +194,9 @@ export const config = {
      * - _next/static (fichiers statiques)
      * - _next/image (optimisation images)
      * - favicon.ico
+     * - _vercel (Vercel Analytics : script et envoi des mesures, sans langue)
      * - fichiers publics (*.png, *.jpg, etc.)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|_vercel|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
