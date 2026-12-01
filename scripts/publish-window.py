@@ -42,6 +42,8 @@ TRADING_DAYS_SQL = '''
 
 
 def main() -> None:
+    # Console Windows (cp1252) : les accents ne doivent pas faire échouer l'affichage
+    sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser()
     parser.add_argument('--start', type=date.fromisoformat)
     parser.add_argument('--end', type=date.fromisoformat)

@@ -88,6 +88,8 @@ def fetch(symbols: list[str], start: date, end: date) -> dict[str, pd.DataFrame]
 
 
 def main() -> None:
+    # Console Windows (cp1252) : les accents ne doivent pas faire échouer l'affichage
+    sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser()
     parser.add_argument('--from', dest='start', required=True, type=date.fromisoformat)
     parser.add_argument('--to', dest='end', required=True, type=date.fromisoformat)
