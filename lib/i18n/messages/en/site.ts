@@ -96,6 +96,7 @@ export const site: SiteMessages = {
       period: 'The race for returns, from {start} to {end}',
       periodDetail: '{years} years of real trading sessions, {assets} securities, from New York to Tokyo.',
       boardTitle: 'Sessions to replay',
+      howMore: 'Everything about the game',
       screenshotAlt: 'The game screen: portfolio value, session date, quotes, CAC 40 chart and positions',
       chips: { free: 'Free', noCard: 'No credit card', fakeMoney: 'Play money' },
       sessions: {
@@ -111,6 +112,7 @@ export const site: SiteMessages = {
         title: 'Pick your storm',
         intro: 'A game can start the day before a famous crash. Alone or in a group, can you keep a cool head?',
         cta: 'Relive this crisis',
+        more: 'See the game’s six scenarios',
         cards: {
           'chine-2015': { title: 'The China crash', text: 'August 2015: the yuan is devalued, Shanghai loses 8.5% in one session and drags the world down.' },
           'brexit-2016': { title: 'Brexit', text: 'June 2016: the UK votes to leave the EU, the pound falls to its lowest since 1985.' },
@@ -191,6 +193,15 @@ export const site: SiteMessages = {
     scenariosIntro:
       'Every game follows a scenario, chosen when you open it. The leaderboard compares players scenario by scenario.',
     scenarioPeriod: 'From {start} to {end}',
+    ctaPrimary: 'Create my free account',
+    ctaSecondary: 'I already have an account',
+    ctaNote: 'Free · No credit card · Play money',
+    scenariosCta: 'Pick my scenario and play',
+    finalSteps: [
+      { title: 'Create your account', text: 'An email address and a password: thirty seconds.' },
+      { title: 'Open a game', text: 'A starting date, a currency, a scenario.' },
+      { title: 'Ring the first session', text: 'Place your orders, then move forward with one click.' },
+    ],
     rules: [
       {
         title: 'Time only moves one way',
@@ -219,7 +230,7 @@ export const site: SiteMessages = {
       'Capital, costs and gains are kept in the currency chosen when the game opens. The leaderboard compares returns, not amounts.',
     finalTitle: 'The bell is about to ring',
     finalText: 'A date, a currency, a scenario: your game begins.',
-    finalCta: 'Open a game',
+    finalCta: 'Create my account and play',
     credits:
       'Illustrations: Currier & Ives (1874), Puck magazine (1896-1908), Katsushika Hokusai (c. 1830), public domain, via Wikimedia Commons.',
   },

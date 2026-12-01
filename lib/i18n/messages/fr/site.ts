@@ -95,6 +95,7 @@ export const site = {
       period: 'La course aux valeurs, de {start} à {end}',
       periodDetail: '{years} ans de séances réelles, {assets} valeurs, de New York à Tokyo.',
       boardTitle: 'Des séances à rejouer',
+      howMore: 'Tout savoir sur le jeu',
       screenshotAlt: 'L’écran de jeu : valeur du portefeuille, date de la séance, cotes, courbe du CAC 40 et positions',
       chips: { free: 'Gratuit', noCard: 'Sans carte bancaire', fakeMoney: 'Argent fictif' },
       sessions: {
@@ -110,6 +111,7 @@ export const site = {
         title: 'Choisissez votre tempête',
         intro: 'Une partie peut commencer la veille d’un krach célèbre. Seul ou en groupe, saurez-vous garder la tête froide ?',
         cta: 'Revivre cette crise',
+        more: 'Voir les six scénarios du jeu',
         cards: {
           'chine-2015': { title: 'Le krach chinois', text: 'Août 2015 : le yuan est dévalué, Shanghai perd 8,5 % en une séance et entraîne le monde.' },
           'brexit-2016': { title: 'Le Brexit', text: 'Juin 2016 : le Royaume-Uni vote la sortie de l’Europe, la livre tombe au plus bas depuis 1985.' },
@@ -190,6 +192,15 @@ export const site = {
     scenariosIntro:
       'Chaque partie suit un scénario, choisi à l’ouverture. Le classement compare les joueurs scénario par scénario.',
     scenarioPeriod: 'Du {start} au {end}',
+    ctaPrimary: 'Créer mon compte gratuit',
+    ctaSecondary: 'J’ai déjà un compte',
+    ctaNote: 'Gratuit · Sans carte bancaire · Argent fictif',
+    scenariosCta: 'Choisir mon scénario et jouer',
+    finalSteps: [
+      { title: 'Créez votre compte', text: 'Une adresse e-mail et un mot de passe : trente secondes.' },
+      { title: 'Ouvrez une partie', text: 'Une date de départ, une devise, un scénario.' },
+      { title: 'Sonnez la première séance', text: 'Passez vos ordres, puis avancez d’un clic.' },
+    ],
     rules: [
       {
         title: 'Le temps ne va que dans un sens',
@@ -218,7 +229,7 @@ export const site = {
       'Capital, coûts et gains sont tenus dans la devise choisie à l’ouverture. Le classement compare les rendements, pas les montants.',
     finalTitle: 'La cloche va sonner',
     finalText: 'Une date, une devise, un scénario : votre partie commence.',
-    finalCta: 'Ouvrir une partie',
+    finalCta: 'Créer mon compte et jouer',
     credits:
       'Illustrations : Currier & Ives (1874), magazine Puck (1896-1908), Katsushika Hokusai (vers 1830), domaine public, via Wikimedia Commons.',
   },

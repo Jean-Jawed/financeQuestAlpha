@@ -47,7 +47,7 @@ export function GroupShowcase({ locale, id }: { locale: Locale; id?: string }) {
               {t.visibility}
             </p>
             <Link
-              href={href('/dashboard')}
+              href={href('/signup')}
               className="mt-8 inline-flex h-12 items-center rounded border border-brass-bright/60 bg-brass px-7 font-label text-base font-semibold uppercase tracking-[0.14em] text-ink shadow-[0_2px_0_#8E7034] transition-colors hover:bg-brass-bright"
             >
               {t.cta}

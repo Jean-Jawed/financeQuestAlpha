@@ -203,7 +203,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         />
 
         {/* Comment ça marche */}
-        <HowItWorks eyebrow={t.stepsEyebrow} title={t.stepsTitle} steps={t.steps} />
+        <HowItWorks
+          eyebrow={t.stepsEyebrow}
+          title={t.stepsTitle}
+          steps={t.steps}
+          cta={{ label: t.ctaPrimary, href: href('/signup') }}
+          more={{ label: landing.howMore, href: href('/about') }}
+        />
 
         {/* Cotations et chiffres du jeu */}
         <section className="border-y border-line bg-ink-2" aria-label={t.tickerTitle}>
@@ -234,6 +240,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           cta={landing.crises.cta}
           href={href('/signup')}
           formatDate={(date) => f.date(date)}
+          more={{ label: landing.crises.more, href: `${href('/about')}#scenarios` }}
         />
 
         {/* En groupe */}

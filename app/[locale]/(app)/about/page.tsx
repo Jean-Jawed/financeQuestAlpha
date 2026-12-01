@@ -101,6 +101,13 @@ const CURRENCY_STYLE: Record<GameCurrency, { symbol: string; enamel: Enamel }> =
   AUD: { symbol: 'A$', enamel: 'teal' },
 };
 
+/** Pictos des trois étapes de l'appel final */
+const FINAL_PICTOS: Array<{ name: PictoName; enamel: Enamel }> = [
+  { name: 'users', enamel: 'violet' },
+  { name: 'calendar', enamel: 'green' },
+  { name: 'bell', enamel: 'amber' },
+];
+
 // ==========================================
 // PAGE
 // ==========================================
@@ -133,8 +140,19 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             </h1>
             <p className="mt-6 max-w-xl text-lg text-paper-dim">{t.intro}</p>
 
+            {/* Se lancer */}
+            <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+              <Link href={href('/signup')} className="inline-flex h-14 items-center rounded border border-brass-bright/60 bg-brass px-8 font-label text-lg font-semibold uppercase tracking-[0.14em] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_3px_0_#8E7034] transition-colors hover:bg-brass-bright active:translate-y-px">
+                {t.ctaPrimary}
+              </Link>
+              <Link href={href('/login')} className="text-paper-dim underline decoration-line-strong underline-offset-8 transition-colors hover:text-paper hover:decoration-brass">
+                {t.ctaSecondary}
+              </Link>
+            </div>
+            <p className="label mt-3 text-[10px] text-paper-faint">{t.ctaNote}</p>
+
             {/* Sommaire */}
-            <nav aria-label={t.eyebrow} className="mt-8 flex flex-wrap gap-3">
+            <nav aria-label={t.eyebrow} className="mt-10 flex flex-wrap gap-3">
               {NAV.map((item) => (
                 <a
                   key={item.anchor}
@@ -252,6 +270,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             );
           })}
         </ul>
+
+        <div className="mt-10 flex justify-center">
+          <Link href={href('/signup')} className="inline-flex h-14 items-center rounded border border-brass-bright/60 bg-brass px-8 font-label text-lg font-semibold uppercase tracking-[0.14em] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_3px_0_#8E7034] transition-colors hover:bg-brass-bright active:translate-y-px">
+            {t.scenariosCta}
+          </Link>
+        </div>
       </section>
 
       {/* En groupe */}
@@ -326,17 +350,36 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
       </section>
 
-      {/* Appel */}
-      <section className="container mx-auto flex flex-col items-center px-4 py-20 text-center">
-        <h2 className="font-display text-4xl font-semibold text-paper">{t.finalTitle}</h2>
-        <p className="mt-3 text-lg text-paper-dim">{t.finalText}</p>
-        <Link
-          href={href('/dashboard')}
-          className="mt-8 inline-flex h-14 items-center rounded border border-brass-bright/60 bg-brass px-9 font-label text-lg font-semibold uppercase tracking-[0.14em] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_3px_0_#8E7034] transition-colors hover:bg-brass-bright"
-        >
-          {t.finalCta}
-        </Link>
-        <p className="mt-12 max-w-3xl text-xs text-paper-faint">{t.credits}</p>
+      {/* Appel : trois étapes, puis s'inscrire */}
+      <section className="container mx-auto px-4 py-20">
+        <div className="mx-auto max-w-4xl rounded-xl border border-brass/40 bg-[radial-gradient(ellipse_at_50%_0%,rgb(201_164_92/0.16),transparent_65%)] px-6 py-12 text-center md:px-12">
+          <h2 className="font-display text-4xl font-semibold text-paper md:text-5xl">{t.finalTitle}</h2>
+          <p className="mt-3 text-lg text-paper-dim">{t.finalText}</p>
+          <ol className="mt-10 grid gap-8 text-left sm:grid-cols-3 sm:text-center">
+            {t.finalSteps.map((step, index) => (
+              <li key={step.title} className="flex gap-4 sm:flex-col sm:items-center">
+                <Picto name={FINAL_PICTOS[index].name} enamel={FINAL_PICTOS[index].enamel} size="h-12 w-12" />
+                <div>
+                  <p className="font-display text-xl font-semibold text-paper">
+                    <span className="num mr-1.5 text-brass">{index + 1}.</span>
+                    {step.title}
+                  </p>
+                  <p className="mt-1 text-sm text-paper-dim">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+            <Link href={href('/signup')} className="inline-flex h-14 items-center rounded border border-brass-bright/60 bg-brass px-8 font-label text-lg font-semibold uppercase tracking-[0.14em] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_3px_0_#8E7034] transition-colors hover:bg-brass-bright active:translate-y-px">
+              {t.finalCta}
+            </Link>
+            <Link href={href('/login')} className="text-paper-dim underline decoration-line-strong underline-offset-8 transition-colors hover:text-paper hover:decoration-brass">
+              {t.ctaSecondary}
+            </Link>
+          </div>
+          <p className="label mt-4 text-[10px] text-paper-faint">{t.ctaNote}</p>
+        </div>
+        <p className="mx-auto mt-12 max-w-3xl text-center text-xs text-paper-faint">{t.credits}</p>
       </section>
     </div>
   );

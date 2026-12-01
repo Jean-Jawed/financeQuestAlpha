@@ -27,12 +27,14 @@ interface CrisisCardsProps {
   cta: string;
   href: string;
   formatDate: (date: string) => string;
+  /** Lien vers tous les scénarios (page Le jeu) */
+  more?: { label: string; href: string };
 }
 
 /** Couleur du liseré de date, en alternance */
 const ACCENTS = ['bg-[#C2482E]', 'bg-[#2F63A8]', 'bg-[#D18A1F]', 'bg-[#2B8A5C]', 'bg-[#7A55D6]', 'bg-[#1F8C8C]'];
 
-export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDate }: CrisisCardsProps) {
+export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDate, more }: CrisisCardsProps) {
   if (cards.length === 0) return null;
   return (
     <section className="container mx-auto px-4 py-20" aria-labelledby="crises-title">
@@ -77,6 +79,14 @@ export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDat
           </li>
         ))}
       </ul>
+
+      {more && (
+        <div className="mt-10 flex justify-center">
+          <Link href={more.href} className="inline-flex min-h-12 items-center rounded border border-brass/70 px-6 py-2 text-center font-label text-base font-semibold uppercase tracking-[0.1em] text-brass transition-colors hover:bg-brass/10 hover:text-brass-bright">
+            {more.label} →
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
