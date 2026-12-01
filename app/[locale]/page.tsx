@@ -1,21 +1,26 @@
 /**
  * PASTFOLIO - PAGE: Accueil
- * Direction artistique « La Corbeille » (docs/reviewOct2026/10_direction_artistique.md)
- * « La cloche d'ouverture » : la cloche et le tableau d'affichage, la gravure qui
- * s'imprime au défilement, le krach de 2020 rejoué séance par séance, les chiffres en
- * volets, puis les sections de texte (déroulé, présentation, questions, La Gazette)
- * et le certificat final.
+ * Direction artistique « La Corbeille », réveillée par la couleur : caricatures
+ * d'époque (Puck, Currier & Ives) et pictos en émail.
+ * Comprendre en cinq secondes, avoir envie en trente :
+ * 1. Haut de page : ce qu'est le jeu, la période jouable, l'écran de jeu
+ * 2. Comment ça marche, en trois pictos
+ * 3. Bande de cotations et chiffres du jeu
+ * 4. Exemple de scénario (le krach du Covid), puis les autres crises à revivre
+ * 5. En groupe
+ * 6. Présentation, questions et La Gazette ; certificat final
  */
 
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
-import { CorbeilleScene } from '@/components/landing/corbeille-scene';
+import { TickerTape } from '@/components/brand/ticker-tape';
 import { CrashScene } from '@/components/landing/crash-scene';
+import { CrisisCards, type CrisisCard } from '@/components/landing/crisis-cards';
 import { FlipCounters } from '@/components/landing/flip-counters';
-import { GroupShowcase } from '@/components/landing/group-showcase';
-import { OpeningBell } from '@/components/landing/opening-bell';
+import { GroupTeaser } from '@/components/landing/group-teaser';
+import { Hero, type HeroSession } from '@/components/landing/hero';
+import { HowItWorks } from '@/components/landing/how-it-works';
 import { StampedCertificate } from '@/components/landing/stamped-certificate';
 import { Footer } from '@/components/layout/footer';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
@@ -23,9 +28,9 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { InstallTelegram } from '@/components/pwa/install';
 import { wikidataThings, wikidataUrl } from '@/lib/wikidata';
 import { ArticleCard } from '@/components/mag/article-card';
-import { GAME_CURRENCIES } from '@/lib/game/currency';
+import { CRISIS_PRESETS } from '@/lib/game/groups';
 import { getTickerData, type TickerData } from '@/lib/market/ticker';
-import { coverageParams, faqWithCoverage, loadCoverage } from '@/lib/market/coverage-display';
+import { coverageParams, coverageYears, faqWithCoverage, loadCoverage } from '@/lib/market/coverage-display';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { LOCALES } from '@/lib/i18n/config';
 import { listArticles } from '@/content/mag';
@@ -48,7 +53,31 @@ async function loadTicker(): Promise<TickerData | null> {
   }
 }
 
-const STEP_IMAGES = ['/gravures/sablier.webp', '/gravures/taureau.webp', '/gravures/telescripteur.webp'];
+/** Séances du tableau d'affichage (jours de bourse jouables), dans l'ordre */
+const HERO_SESSIONS = [
+  { id: 'chine-2015', date: '2015-08-24' },
+  { id: 'brexit-2016', date: '2016-06-24' },
+  { id: 'trump-2016', date: '2016-11-09' },
+  { id: 'covid-2020', date: '2020-03-16' },
+  { id: 'svb-2023', date: '2023-03-10' },
+  { id: 'nvidia-2024', date: '2024-06-18' },
+] as const;
+
+/** Crises en cartes (le Covid a sa propre scène) et leur caricature d'époque */
+const CRISIS_IMAGES = {
+  'chine-2015': '/landing/oeuf.webp',
+  'brexit-2016': '/landing/tourbillon.webp',
+  'bitcoin-2017': '/landing/bulles.webp',
+  'automne-2018': '/landing/ours.webp',
+  'inflation-2022': '/landing/bulle-gonflee.webp',
+  'banques-2023': '/landing/fou-argent.webp',
+} as const;
+
+/** Cadrage des illustrations hautes dans les cartes (CSS object-position) */
+const CRISIS_FOCUS: Partial<Record<keyof typeof CRISIS_IMAGES, string>> = {
+  'inflation-2022': 'center 15%',
+  'automne-2018': 'center 35%',
+};
 
 /** Questions de la FAQ reprises sur l'accueil */
 const HOME_FAQ_COUNT = 4;
@@ -73,11 +102,25 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const articles = listArticles(locale, 'article').slice(0, 2);
   const fiches = listArticles(locale, 'fiche');
 
+  const inWindow = (date: string) => !coverage || (date >= coverage.start && date <= coverage.end);
+  const years = coverage ? coverageYears(coverage) : null;
+  const assetCount = ticker ? f.number(ticker.assetCount, 0) : '250';
+
+  const sessions: HeroSession[] = HERO_SESSIONS.filter((s) => inWindow(s.date)).map((s) => ({
+    date: s.date,
+    label: landing.sessions[s.id],
+  }));
+  const crisisCards: CrisisCard[] = CRISIS_PRESETS.flatMap((preset) => {
+    const id = preset.id as keyof typeof CRISIS_IMAGES;
+    if (!(id in CRISIS_IMAGES) || !inWindow(preset.start)) return [];
+    return [{ id, start: preset.start, image: CRISIS_IMAGES[id], imagePosition: CRISIS_FOCUS[id], ...landing.crises.cards[id] }];
+  });
+
   const stats = [
-    { value: ticker ? f.number(ticker.assetCount, 0) : '240+', label: t.stats.assets },
+    { value: assetCount, label: t.stats.assets },
     { value: ticker ? f.number(ticker.marketCount, 0) : '15', label: t.stats.markets },
-    { value: String(GAME_CURRENCIES.length), label: t.stats.currencies },
-    { value: ticker ? f.number(ticker.sessionCount, 0) : '500+', label: t.stats.sessions },
+    { value: years ? String(years) : '10+', label: t.stats.years },
+    { value: ticker ? f.number(ticker.sessionCount, 0) : '3 000', label: t.stats.sessions },
   ];
 
   return (
@@ -135,31 +178,43 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </div>
 
       <main className="flex-1">
-        <OpeningBell
+        <Hero
           eyebrow={t.eyebrow}
           title={t.title}
-          subtitle={t.subtitle}
+          tagline={t.subtitle}
+          period={fmt(landing.period, {
+            start: coverage ? coverage.start.slice(0, 4) : '2015',
+            end: coverage ? coverage.end.slice(0, 4) : '2026',
+          })}
+          periodDetail={fmt(landing.periodDetail, { years: years ?? 10, assets: assetCount })}
           ctaPrimary={t.ctaPrimary}
           ctaSecondary={t.ctaSecondary}
           signupHref={href('/signup')}
           loginHref={href('/login')}
           bellLabel={landing.bellLabel}
-          boardQuestion={landing.boardQuestion}
-          scrollCue={landing.scrollCue}
+          boardTitle={landing.boardTitle}
+          screenshotAlt={landing.screenshotAlt}
+          sessions={sessions}
+          chips={[
+            { picto: 'gift', enamel: 'green', label: landing.chips.free },
+            { picto: 'shield', enamel: 'blue', label: landing.chips.noCard },
+            { picto: 'coins', enamel: 'amber', label: landing.chips.fakeMoney },
+          ]}
         />
 
-        <CorbeilleScene
-          alt={t.heroAlt}
-          caption={t.heroCaption}
-          lines={landing.corbeilleLines as [string, string, string]}
-          tickerTitle={ticker ? fmt(t.tickerTitlePeriod, { start: f.date(ticker.from), end: f.date(ticker.to) }) : t.tickerTitle}
-          ticker={ticker?.items ?? []}
-        />
+        {/* Comment ça marche */}
+        <HowItWorks eyebrow={t.stepsEyebrow} title={t.stepsTitle} steps={t.steps} />
 
-        <CrashScene {...landing.crash} ctaHref={href('/signup')} />
-
-        {/* Chiffres */}
-        <section className="border-y border-line bg-ink-2">
+        {/* Cotations et chiffres du jeu */}
+        <section className="border-y border-line bg-ink-2" aria-label={t.tickerTitle}>
+          {ticker && ticker.items.length > 0 && (
+            <>
+              <p className="label pt-6 text-center text-[10px] text-paper-faint">
+                {fmt(t.tickerTitlePeriod, { start: f.date(ticker.from), end: f.date(ticker.to) })}
+              </p>
+              <TickerTape items={ticker.items} className="mt-3 border-x-0" />
+            </>
+          )}
           <FlipCounters counters={stats.map((stat) => ({ value: stat.value, label: stat.label }))} />
           {period && (
             <p className="container mx-auto px-4 pb-8 text-center text-sm text-paper-dim">
@@ -169,127 +224,110 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           )}
         </section>
 
-        {/* En groupe : entre amis ou en classe */}
-        <GroupShowcase locale={locale} />
+        {/* Exemple de scénario, puis les autres crises */}
+        <CrashScene {...landing.crash} ctaHref={href('/signup')} />
+        <CrisisCards
+          eyebrow={landing.crises.eyebrow}
+          title={landing.crises.title}
+          intro={landing.crises.intro}
+          cards={crisisCards}
+          cta={landing.crises.cta}
+          href={href('/signup')}
+          formatDate={(date) => f.date(date)}
+        />
 
-        {/* Déroulé d'une partie */}
-        <section className="container mx-auto px-4 py-24">
-          <div className="rule-ornament mx-auto mb-4 max-w-md">
-            <span className="label text-brass">{t.stepsEyebrow}</span>
-          </div>
-          <h2 className="mx-auto max-w-2xl text-center font-display text-4xl font-semibold text-paper md:text-5xl">
-            {t.stepsTitle}
-          </h2>
-
-          <ol className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
-            {t.steps.map((step, index) => (
-              <li key={step.title} className="text-center">
-                <Image
-                  src={STEP_IMAGES[index]}
-                  alt=""
-                  width={220}
-                  height={220}
-                  className="engraving mx-auto h-44 w-44 object-contain opacity-90"
-                />
-                <p className="num mt-6 text-sm text-brass">{String(index + 1).padStart(2, '0')}</p>
-                <h3 className="mt-2 font-display text-2xl font-semibold text-paper">{step.title}</h3>
-                <p className="mx-auto mt-3 max-w-xs text-paper-dim">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {/* En groupe */}
+        <GroupTeaser
+          eyebrow={site.groupsShowcase.eyebrow}
+          title={landing.group.title}
+          text={landing.group.text}
+          points={landing.group.points}
+          imageAlt={landing.group.imageAlt}
+          cta={site.groupsShowcase.cta}
+          ctaHref={href('/signup')}
+          more={landing.group.more}
+          moreHref={href('/about')}
+        />
 
         {/* Présentation : ce qu'est le jeu, en texte (pour les joueurs et les moteurs) */}
-        <section className="container mx-auto grid gap-12 px-4 py-24 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-16">
-          <div>
-            <p className="label text-brass">{t.introEyebrow}</p>
-            <h2 className="mt-3 font-display text-4xl font-semibold leading-tight text-paper">{t.introTitle}</h2>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-paper-dim">
-              {t.introParagraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-          <ul className="certificate self-start space-y-4 p-8">
-            {t.introPoints.map((point) => (
-              <li key={point} className="flex gap-3 text-paper">
-                <span aria-hidden="true" className="mt-0.5 text-brass">
-                  ◆
-                </span>
-                {point}
-              </li>
+        <section className="container mx-auto max-w-3xl px-4 py-20 text-center">
+          <p className="label text-brass">{t.introEyebrow}</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-paper md:text-4xl">{t.introTitle}</h2>
+          <div className="mt-5 space-y-4 text-lg leading-relaxed text-paper-dim">
+            {t.introParagraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
-          </ul>
-        </section>
-
-        {/* FAQ (extrait) */}
-        <section className="border-y border-line bg-ink-2">
-          <div className="container mx-auto px-4 py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="label text-brass">{t.faqEyebrow}</p>
-                <h2 className="mt-2 font-display text-4xl font-semibold text-paper">{t.faqTitle}</h2>
-              </div>
-              <Link
-                href={href('/faq')}
-                className="font-label text-sm font-semibold uppercase tracking-label text-brass transition-colors hover:text-brass-bright"
-              >
-                {t.faqMore} →
-              </Link>
-            </div>
-            <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
-              {faqWithCoverage(site.faq.items, site.faq.coverage, coverage, f).slice(0, HOME_FAQ_COUNT).map((item) => (
-                <div key={item.q}>
-                  <dt className="font-display text-xl font-semibold text-paper">{item.q}</dt>
-                  <dd className="mt-2 text-paper-dim">{item.a}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
 
-        {/* La Gazette */}
-        {articles.length > 0 && (
-          <section className="container mx-auto px-4 py-24">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="label text-brass">{t.magEyebrow}</p>
-                <h2 className="mt-2 font-display text-4xl font-semibold text-paper">{t.magTitle}</h2>
+        {/* Questions et La Gazette, côte à côte */}
+        <section className="border-y border-line bg-ink-2">
+          <div className="container mx-auto grid gap-14 px-4 py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+            <div>
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="label text-brass">{t.faqEyebrow}</p>
+                  <h2 className="mt-2 font-display text-3xl font-semibold text-paper md:text-4xl">{t.faqTitle}</h2>
+                </div>
+                <Link
+                  href={href('/faq')}
+                  className="font-label text-sm font-semibold uppercase tracking-label text-brass transition-colors hover:text-brass-bright"
+                >
+                  {t.faqMore} →
+                </Link>
               </div>
-              <Link
-                href={href('/mag')}
-                className="font-label text-sm font-semibold uppercase tracking-label text-brass transition-colors hover:text-brass-bright"
-              >
-                {t.magMore} →
-              </Link>
-            </div>
-            <div className="mt-10 grid gap-8 md:grid-cols-2">
-              {articles.map((article) => (
-                <ArticleCard key={article.id} article={article} locale={locale} />
-              ))}
-            </div>
-            {/* Les fiches pour débutants, en liens directs */}
-            {fiches.length > 0 && (
-              <nav aria-labelledby="home-fiches" className="mt-10 flex flex-wrap items-center gap-3">
-                <span id="home-fiches" className="label mr-2 text-brass">
-                  {site.mag.fichesTitle}
-                </span>
-                {fiches.map((fiche) => (
-                  <Link
-                    key={fiche.id}
-                    href={href(fiche.paths[locale])}
-                    className="rounded-full border border-line px-4 py-1.5 text-sm text-paper-dim transition-colors hover:border-brass/60 hover:text-paper"
-                  >
-                    {fiche.shortTitle}
-                  </Link>
+              <dl className="mt-8 space-y-6">
+                {faqWithCoverage(site.faq.items, site.faq.coverage, coverage, f).slice(0, HOME_FAQ_COUNT).map((item) => (
+                  <div key={item.q}>
+                    <dt className="font-display text-xl font-semibold text-paper">{item.q}</dt>
+                    <dd className="mt-1.5 text-paper-dim">{item.a}</dd>
+                  </div>
                 ))}
-              </nav>
+              </dl>
+            </div>
+
+            {articles.length > 0 && (
+              <div>
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="label text-brass">{t.magEyebrow}</p>
+                    <h2 className="mt-2 font-display text-3xl font-semibold text-paper md:text-4xl">{t.magTitle}</h2>
+                  </div>
+                  <Link
+                    href={href('/mag')}
+                    className="font-label text-sm font-semibold uppercase tracking-label text-brass transition-colors hover:text-brass-bright"
+                  >
+                    {t.magMore} →
+                  </Link>
+                </div>
+                <div className="mt-8 grid gap-6">
+                  {articles.map((article) => (
+                    <ArticleCard key={article.id} article={article} locale={locale} compact />
+                  ))}
+                </div>
+                {fiches.length > 0 && (
+                  <nav aria-labelledby="home-fiches" className="mt-8 flex flex-wrap items-center gap-2.5">
+                    <span id="home-fiches" className="label mr-2 text-brass">
+                      {site.mag.fichesTitle}
+                    </span>
+                    {fiches.map((fiche) => (
+                      <Link
+                        key={fiche.id}
+                        href={href(fiche.paths[locale])}
+                        className="rounded-full border border-line px-4 py-1.5 text-sm text-paper-dim transition-colors hover:border-brass/60 hover:text-paper"
+                      >
+                        {fiche.shortTitle}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
+              </div>
             )}
-          </section>
-        )}
+          </div>
+        </section>
 
         {/* Appel final */}
-        <section className="container mx-auto px-4 pb-24">
+        <section className="container mx-auto px-4 py-24">
           <StampedCertificate
             eyebrow={landing.certificateEyebrow}
             title={landing.certificateTitle}
@@ -298,6 +336,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             cta={t.ctaPrimary}
             href={href('/signup')}
           />
+          <p className="mx-auto mt-10 max-w-3xl text-center text-xs text-paper-faint">{landing.credits}</p>
         </section>
       </main>
 

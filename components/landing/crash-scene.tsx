@@ -43,7 +43,11 @@ const y = (value: number) => ((Y_MAX - value) / (Y_MAX - Y_MIN)) * 500;
 const sessionAt = (progress: number) => Math.round(Math.min(Math.max((progress - 0.04) / 0.82, 0), 1) * LAST);
 
 interface CrashSceneProps {
+  /** Pastille : « Exemple de scénario à revivre » */
+  badge: string;
   eyebrow: string;
+  /** Ce que montre la scène, en une phrase (premier visiteur) */
+  lead: string;
   intro: string;
   question: string;
   /** Avec {gain} */
@@ -97,7 +101,13 @@ function CrashStage(props: CrashSceneProps) {
   return (
     <div className="container mx-auto w-full px-4">
       <div className="mx-auto max-w-5xl">
-        <p className="label text-brass">{props.eyebrow}</p>
+        <p className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-[#C2482E] px-3 py-1 font-label text-xs font-semibold uppercase tracking-label text-[#FFF8E8] shadow">
+            {props.badge}
+          </span>
+          <span className="label text-brass">{props.eyebrow}</span>
+        </p>
+        <p className="mt-2 max-w-3xl text-paper-dim">{props.lead}</p>
         <h2 id="crash-title" className="mt-2 min-h-[2.4em] font-display text-3xl font-semibold leading-tight text-paper sm:min-h-[1.2em] md:text-5xl">
           <span key={session >= TROUGH ? 'q' : 'i'} className="inline-block animate-rise">
             {session >= TROUGH ? props.question : props.intro}

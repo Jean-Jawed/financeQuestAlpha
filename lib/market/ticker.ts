@@ -6,7 +6,7 @@
 
 import { sql } from 'drizzle-orm';
 import { marketQuery } from './db';
-import { getPriceCoverage } from './calendar';
+import { getPriceCoverage, getTradingCalendar } from './calendar';
 
 // ==========================================
 // CONFIGURATION
@@ -38,12 +38,9 @@ export interface TickerData {
   assetCount: number;
   /** Nombre de places de cotation représentées */
   marketCount: number;
-  /** Nombre de séances de bourse couvertes (jours de cotation de la valeur de référence) */
+  /** Nombre de séances jouables de la fenêtre publiée (calendrier du jeu) */
   sessionCount: number;
 }
-
-/** Valeur de référence pour compter les séances : une action de New York, cotée tous les jours ouvrés */
-const SESSION_REFERENCE_SYMBOL = 'AAPL';
 
 let tickerCache: { value: TickerData; expiresAt: number } | null = null;
 
@@ -63,7 +60,7 @@ export async function getTickerData(): Promise<TickerData> {
 
   const coverage = await getPriceCoverage();
 
-  const [rows, [counts]] = await Promise.all([
+  const [rows, [counts], calendar] = await Promise.all([
     marketQuery(sql`
     SELECT a.symbol, a.name, first_p.close_price AS first_close, last_p.close_price AS last_close
     FROM assets a
@@ -82,14 +79,11 @@ export async function getTickerData(): Promise<TickerData> {
     marketQuery(sql`
       SELECT
         COUNT(*)::int AS asset_count,
-        COUNT(DISTINCT market_id)::int AS market_count,
-        (
-          SELECT COUNT(*)::int FROM prices
-          WHERE asset_id = (SELECT id FROM assets WHERE symbol = ${SESSION_REFERENCE_SYMBOL})
-        ) AS session_count
+        COUNT(DISTINCT market_id)::int AS market_count
       FROM assets
       WHERE is_active
     `),
+    getTradingCalendar(),
   ]);
 
   const bySymbol = new Map(rows.map((row) => [row.symbol as string, row]));
@@ -113,7 +107,7 @@ export async function getTickerData(): Promise<TickerData> {
     items,
     assetCount: counts.asset_count,
     marketCount: counts.market_count,
-    sessionCount: counts.session_count,
+    sessionCount: calendar.filter((date) => date >= coverage.start && date <= coverage.end).length,
   };
   tickerCache = { value, expiresAt: now + TICKER_TTL_MS };
   return value;
