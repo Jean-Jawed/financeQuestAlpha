@@ -73,6 +73,12 @@ export const MESSAGE_COOLDOWN_MS = 2000;
 
 /** Départs de crise : la veille ou le jour d'un sommet, juste avant la chute */
 export const CRISIS_PRESETS = [
+  // Dévaluation du yuan, puis « lundi noir » du 24 août : Shanghai −8,5 %, le Dow Jones −1 000 points à l'ouverture
+  { id: 'chine-2015', start: '2015-08-17' },
+  // Référendum du 23 juin : la livre au plus bas depuis 1985, les banques européennes en chute le 24
+  { id: 'brexit-2016', start: '2016-06-20' },
+  // Neuf baisses d'affilée avant le vote du 8 novembre, puis le « rallye Trump »
+  { id: 'trump-2016', start: '2016-11-01' },
   // Bitcoin à son sommet (19 141 $ le 17 décembre), puis −80 % en un an
   { id: 'bitcoin-2017', start: '2017-12-15' },
   // Le S&P 500 culmine le 20 septembre, puis perd près de 20 % jusqu'au 24 décembre

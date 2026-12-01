@@ -1,0 +1,76 @@
+# PASTFOLIO - IMPORT MENSUEL DES COURS
+# Le 2 de chaque mois, importe les cours du mois écoulé depuis Yahoo Finance
+# (scripts/import-yahoo.py). Un ticker renommé fait échouer le job : GitHub
+# prévient par e-mail, rien n'est écrit.
+#
+# Les cours importés ne sont pas ouverts aux joueurs d'office : après contrôle,
+#   python scripts/publish-window.py --end <dernier jour importé>
+#
+# Secret requis : SUPABASE_PRICES_URL (Settings → Secrets and variables → Actions)
+
+name: Import mensuel des cours
+
+on:
+  schedule:
+    - cron: '0 6 2 * *'
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Premier jour (YYYY-MM-DD) ; vide : mois écoulé'
+        required: false
+      to:
+        description: 'Dernier jour (YYYY-MM-DD) ; vide : mois écoulé'
+        required: false
+      dry_run:
+        description: 'Essai à blanc (rien n’est écrit)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: import-prices
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Dépendances
+        run: pip install 'yfinance==1.7.0' 'pandas==3.1.0' 'psycopg[binary]==3.3.6'
+
+      - name: Période
+        id: period
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          if [ -n "$FROM" ] && [ -n "$TO" ]; then
+            echo "from=$FROM" >> "$GITHUB_OUTPUT"
+            echo "to=$TO" >> "$GITHUB_OUTPUT"
+          else
+            echo "from=$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+            echo "to=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Import ${{ steps.period.outputs.from }} → ${{ steps.period.outputs.to }}
+        env:
+          SUPABASE_PRICES_URL: ${{ secrets.SUPABASE_PRICES_URL }}
+          PYTHONIOENCODING: utf-8
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          python -W ignore scripts/import-yahoo.py \
+            --from "${{ steps.period.outputs.from }}" \
+            --to "${{ steps.period.outputs.to }}" \
+            $DRY_RUN
+
+      - name: Fenêtre publiée
+        env:
+          SUPABASE_PRICES_URL: ${{ secrets.SUPABASE_PRICES_URL }}
+          PYTHONIOENCODING: utf-8
+        run: python -W ignore scripts/publish-window.py
