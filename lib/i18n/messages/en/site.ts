@@ -50,6 +50,9 @@ export const site: SiteMessages = {
     heroAlt: 'Engraving: the crowd of stockbrokers around the trading ring at the Paris Stock Exchange, around 1900',
     heroCaption: 'The trading ring of the Palais Brongniart, around 1900',
     tickerTitle: 'Change over the covered period',
+    tickerTitlePeriod: 'Change from {start} to {end}',
+    coverageLine: 'Real closing prices from {start} to {end}: {years} years of trading sessions',
+    coverageUpdated: 'updated {updated}',
     stepsEyebrow: 'A game',
     stepsTitle: 'One session per click, years of markets',
     steps: [
@@ -174,6 +177,7 @@ export const site: SiteMessages = {
     catalogEyebrow: 'The market',
     catalogTitle: '{total} securities, {families} families',
     catalogText: 'Stocks from New York to Shanghai, indices, commodities, crypto and currency pairs.',
+    catalogPeriod: 'Closing prices from {start} to {end}.',
     currencyEyebrow: 'Game currency',
     currencyTitle: 'Play in euros, yen or Swiss francs',
     currencyText:
@@ -246,6 +250,13 @@ export const site: SiteMessages = {
     eyebrow: 'Frequently asked questions',
     title: 'Everything you need to know before opening a game',
     intro: 'Short answers first, details after.',
+    /** Question inserted after “Where do the prices come from?”, filled with the open period */
+    coverage: {
+      q: 'What period do the prices cover?',
+      a: 'From {start} to {end}: {years} years of trading sessions. You pick your starting date within this period, no later than {lastStart}, so that at least {sessions} sessions remain to be played.',
+      updated: 'Prices last updated: {updated}.',
+      unavailable: 'Several years of real trading sessions. The exact period is shown when you open a game.',
+    },
     items: [
       {
         q: 'What is PastFolio?',

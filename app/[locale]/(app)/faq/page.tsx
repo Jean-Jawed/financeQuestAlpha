@@ -9,6 +9,10 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/seo/json-ld';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { pageMetadata } from '@/lib/seo';
+import { faqWithCoverage, loadCoverage } from '@/lib/market/coverage-display';
+
+// Période couverte relue au plus toutes les heures (fenêtre publiée)
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -23,8 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params);
-  const { site, href } = getI18n(locale);
+  const { site, f, href } = getI18n(locale);
   const t = site.faq;
+  const items = faqWithCoverage(t.items, t.coverage, await loadCoverage('FAQ'), f);
 
   return (
     <div>
@@ -33,7 +38,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
           inLanguage: locale,
-          mainEntity: t.items.map((item) => ({
+          mainEntity: items.map((item) => ({
             '@type': 'Question',
             name: item.q,
             acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -49,7 +54,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
 
       <section className="container mx-auto max-w-4xl px-4 pb-16">
         <div className="panel divide-y divide-line">
-          {t.items.map((item, index) => (
+          {items.map((item, index) => (
             // <details> : réponses lisibles sans JavaScript, et présentes dans le HTML pour les moteurs
             <details key={item.q} className="group" open={index < 2}>
               <summary className="flex cursor-pointer list-none items-start justify-between gap-6 px-6 py-5 [&::-webkit-details-marker]:hidden">

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Rosette } from '@/components/brand/guilloche';
 import { GroupShowcase } from '@/components/landing/group-showcase';
 import { getCatalogSummary, type CatalogCategory } from '@/lib/market/assets';
+import { loadCoverage } from '@/lib/market/coverage-display';
 import { GAME_CURRENCIES, STARTING_CAPITAL } from '@/lib/game/currency';
 import { SHORT_MARGIN_RATIO } from '@/lib/game/portfolio-math';
 import { INTL_LOCALE } from '@/lib/i18n/config';
@@ -55,7 +56,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { assetTypes } = getServerMessages(locale);
   const currencyNames = new Intl.DisplayNames([INTL_LOCALE[locale]], { type: 'currency' });
 
-  const catalog = await loadCatalog();
+  const [catalog, coverage] = await Promise.all([loadCatalog(), loadCoverage('About')]);
   const total = catalog.reduce((sum, category) => sum + category.count, 0);
 
   return (
@@ -124,7 +125,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 {fmt(t.catalogTitle, { total, families: catalog.length })}
               </h2>
             </div>
-            <p className="max-w-sm text-sm text-paper-dim">{t.catalogText}</p>
+            <p className="max-w-sm text-sm text-paper-dim">
+              {t.catalogText}
+              {coverage && <> {fmt(t.catalogPeriod, { start: f.date(coverage.start), end: f.date(coverage.end) })}</>}
+            </p>
           </div>
 
           <div className="panel mt-8 overflow-hidden">

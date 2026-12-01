@@ -25,6 +25,7 @@ import { wikidataThings, wikidataUrl } from '@/lib/wikidata';
 import { ArticleCard } from '@/components/mag/article-card';
 import { GAME_CURRENCIES } from '@/lib/game/currency';
 import { getTickerData, type TickerData } from '@/lib/market/ticker';
+import { coverageParams, faqWithCoverage, loadCoverage } from '@/lib/market/coverage-display';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { LOCALES } from '@/lib/i18n/config';
 import { listArticles } from '@/content/mag';
@@ -64,10 +65,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params);
-  const { ui, site, f, href } = getI18n(locale);
+  const { ui, site, f, fmt, href } = getI18n(locale);
   const t = site.home;
   const landing = t.landing;
-  const ticker = await loadTicker();
+  const [ticker, coverage] = await Promise.all([loadTicker(), loadCoverage('Home')]);
+  const period = coverage ? coverageParams(coverage, f) : null;
   const articles = listArticles(locale, 'article').slice(0, 2);
   const fiches = listArticles(locale, 'fiche');
 
@@ -150,7 +152,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           alt={t.heroAlt}
           caption={t.heroCaption}
           lines={landing.corbeilleLines as [string, string, string]}
-          tickerTitle={t.tickerTitle}
+          tickerTitle={ticker ? fmt(t.tickerTitlePeriod, { start: f.date(ticker.from), end: f.date(ticker.to) }) : t.tickerTitle}
           ticker={ticker?.items ?? []}
         />
 
@@ -159,6 +161,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* Chiffres */}
         <section className="border-y border-line bg-ink-2">
           <FlipCounters counters={stats.map((stat) => ({ value: stat.value, label: stat.label }))} />
+          {period && (
+            <p className="container mx-auto px-4 pb-8 text-center text-sm text-paper-dim">
+              {fmt(t.coverageLine, period)}
+              {coverage?.updatedAt && <> · {fmt(t.coverageUpdated, period)}</>}
+            </p>
+          )}
         </section>
 
         {/* En groupe : entre amis ou en classe */}
@@ -230,7 +238,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </Link>
             </div>
             <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
-              {site.faq.items.slice(0, HOME_FAQ_COUNT).map((item) => (
+              {faqWithCoverage(site.faq.items, site.faq.coverage, coverage, f).slice(0, HOME_FAQ_COUNT).map((item) => (
                 <div key={item.q}>
                   <dt className="font-display text-xl font-semibold text-paper">{item.q}</dt>
                   <dd className="mt-2 text-paper-dim">{item.a}</dd>

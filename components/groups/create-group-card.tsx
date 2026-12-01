@@ -36,8 +36,12 @@ import {
 import { cn } from '@/lib/utils/cn';
 
 interface CreateGroupCardProps {
+  /** Première date de départ possible (YYYY-MM-DD) */
   minDate: string;
+  /** Dernière date de départ possible */
   maxDate: string;
+  /** Dernier jour de cours ouvert aux joueurs */
+  dataEnd: string;
   /** Devise de jeu préférée du profil */
   defaultCurrency?: GameCurrency;
 }
@@ -45,10 +49,10 @@ interface CreateGroupCardProps {
 const selectClass =
   'h-11 w-full rounded border border-line-strong bg-ink px-3 text-paper focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass';
 
-export function CreateGroupCard({ minDate, maxDate, defaultCurrency }: CreateGroupCardProps) {
+export function CreateGroupCard({ minDate, maxDate, dataEnd, defaultCurrency }: CreateGroupCardProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { m, locale, href } = useI18n();
+  const { m, f, fmt, locale, href } = useI18n();
   const t = m.groups.create;
   const currencyNames = new Intl.DisplayNames([INTL_LOCALE[locale]], { type: 'currency' });
 
@@ -292,6 +296,7 @@ export function CreateGroupCard({ minDate, maxDate, defaultCurrency }: CreateGro
               max={maxDate}
               onChange={(event) => setStartDate(event.target.value)}
               disabled={loading}
+              helperText={fmt(t.startDateRange, { start: f.date(minDate), end: f.date(dataEnd), last: f.date(maxDate) })}
             />
           )}
 

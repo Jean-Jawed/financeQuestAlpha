@@ -33,10 +33,12 @@ import {
 // ==========================================
 
 interface CreateGameCardProps {
-  /** Première date de départ possible (début de la base prix, YYYY-MM-DD) */
+  /** Première date de départ possible (début de la fenêtre publiée, YYYY-MM-DD) */
   minDate: string;
-  /** Dernière date de départ possible (veille de la fin de la base prix) */
+  /** Dernière date de départ possible (fin des données moins la marge de retraite) */
   maxDate: string;
+  /** Dernier jour de cours ouvert aux joueurs (YYYY-MM-DD) */
+  dataEnd: string;
   /** Aucune partie encore : libellé d'accueil */
   isFirst?: boolean;
   /** Devise de jeu préférée du profil */
@@ -47,7 +49,7 @@ interface CreateGameCardProps {
 // COMPONENT
 // ==========================================
 
-export function CreateGameCard({ minDate, maxDate, isFirst = false, defaultCurrency }: CreateGameCardProps) {
+export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, defaultCurrency }: CreateGameCardProps) {
   const router = useRouter();
   const { toast } = useToast();
   const { m, f, fmt, locale } = useI18n();
@@ -165,7 +167,7 @@ export function CreateGameCard({ minDate, maxDate, isFirst = false, defaultCurre
               min={minDate}
               max={maxDate}
               disabled={loading}
-              helperText={t.startDateHint}
+              helperText={`${fmt(t.startDateRange, { start: f.date(minDate), end: f.date(dataEnd), last: f.date(maxDate) })} ${t.startDateHint}`}
             />
           )}
 

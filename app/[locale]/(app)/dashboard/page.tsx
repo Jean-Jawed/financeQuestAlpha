@@ -157,6 +157,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
               <CreateGameCard
                 minDate={coverage.start}
                 maxDate={lastStartDate}
+                dataEnd={coverage.end}
                 isFirst={gamesPlayed === 0}
                 defaultCurrency={preferredCurrency}
               />
@@ -173,7 +174,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             <p className="mt-3 text-paper-dim">{ui.groups.sectionIntro}</p>
           </div>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {activeGames < MAX_ACTIVE_GAMES && <CreateGroupCard minDate={coverage.start} maxDate={lastStartDate} defaultCurrency={preferredCurrency} />}
+            {activeGames < MAX_ACTIVE_GAMES && <CreateGroupCard minDate={coverage.start} maxDate={lastStartDate} dataEnd={coverage.end} defaultCurrency={preferredCurrency} />}
             <JoinGroupCard />
           </div>
         </section>

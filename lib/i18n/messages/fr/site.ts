@@ -49,6 +49,9 @@ export const site = {
     heroAlt: 'Gravure : la foule des agents de change autour de la corbeille, à la Bourse de Paris vers 1900',
     heroCaption: 'La corbeille du palais Brongniart, vers 1900',
     tickerTitle: 'Variation sur la période couverte',
+    tickerTitlePeriod: 'Variation du {start} au {end}',
+    coverageLine: 'Cours de clôture réels du {start} au {end}, soit {years} ans de séances',
+    coverageUpdated: 'mis à jour le {updated}',
     stepsEyebrow: 'Une partie',
     stepsTitle: 'Une séance par clic, des années de marchés',
     steps: [
@@ -173,6 +176,7 @@ export const site = {
     catalogEyebrow: 'La cote',
     catalogTitle: '{total} valeurs, {families} familles',
     catalogText: 'Actions de New York à Shanghai, indices, matières premières, cryptos et paires de devises.',
+    catalogPeriod: 'Cours de clôture du {start} au {end}.',
     currencyEyebrow: 'Devise de jeu',
     currencyTitle: 'Jouez en euros, en yens ou en francs suisses',
     currencyText:
@@ -245,6 +249,13 @@ export const site = {
     eyebrow: 'Questions fréquentes',
     title: 'Tout ce qu’il faut savoir avant d’ouvrir une partie',
     intro: 'Les réponses courtes d’abord, les détails ensuite.',
+    /** Question insérée après « D’où viennent les cours ? », remplie avec la période ouverte */
+    coverage: {
+      q: 'Quelle période couvrent les cours ?',
+      a: 'Du {start} au {end}, soit {years} ans de séances de bourse. Vous choisissez votre date de départ dans cette période, au plus tard le {lastStart}, pour garder au moins {sessions} séances à jouer.',
+      updated: 'Dernière mise à jour des cours : {updated}.',
+      unavailable: 'Plusieurs années de séances réelles. La période exacte s’affiche quand vous ouvrez une partie.',
+    },
     items: [
       {
         q: 'Qu’est-ce que PastFolio ?',
