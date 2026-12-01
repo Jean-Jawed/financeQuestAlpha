@@ -181,8 +181,16 @@ export const site: SiteMessages = {
     titleLine2: 'one session at a time.',
     intro:
       'Pick a starting date, receive your capital and build a portfolio on real prices. Then move forward, one session at a time, never knowing what tomorrow brings.',
-    imageAlt: 'Engraving of a stock ticker under its glass dome',
+    imageAlt: 'Colour lithograph by Currier & Ives (1874): two express trains leaving the station',
+    nav: { rules: 'The rules', scenarios: 'Scenarios', groups: 'In a group', catalog: 'The list', currencies: 'Currencies' },
+    rulesEyebrow: 'The rules',
     rulesTitle: 'The four rules of the trading floor',
+    rulesIntro: 'Four rules, and the game screen that goes with them.',
+    scenariosEyebrow: 'Scenarios',
+    scenariosTitle: 'Six ways to play',
+    scenariosIntro:
+      'Every game follows a scenario, chosen when you open it. The leaderboard compares players scenario by scenario.',
+    scenarioPeriod: 'From {start} to {end}',
     rules: [
       {
         title: 'Time only moves one way',
@@ -210,7 +218,10 @@ export const site: SiteMessages = {
     currencyText:
       'Capital, costs and gains are kept in the currency chosen when the game opens. The leaderboard compares returns, not amounts.',
     finalTitle: 'The bell is about to ring',
+    finalText: 'A date, a currency, a scenario: your game begins.',
     finalCta: 'Open a game',
+    credits:
+      'Illustrations: Currier & Ives (1874), Puck magazine (1896-1908), Katsushika Hokusai (c. 1830), public domain, via Wikimedia Commons.',
   },
 
   /** Privacy policy (/privacy) */

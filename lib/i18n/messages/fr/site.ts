@@ -180,8 +180,16 @@ export const site = {
     titleLine2: 'séance par séance.',
     intro:
       'Choisissez une date de départ, recevez votre capital et construisez un portefeuille sur les cours réels. Puis avancez, une séance à la fois, sans jamais connaître le lendemain.',
-    imageAlt: 'Gravure d’un téléscripteur de cotations sous sa cloche de verre',
+    imageAlt: 'Lithographie en couleur de Currier & Ives (1874) : deux trains express quittent la gare',
+    nav: { rules: 'Les règles', scenarios: 'Les scénarios', groups: 'En groupe', catalog: 'La cote', currencies: 'Les devises' },
+    rulesEyebrow: 'Les règles',
     rulesTitle: 'Les quatre règles de la corbeille',
+    rulesIntro: 'Quatre règles, et l’écran de jeu qui va avec.',
+    scenariosEyebrow: 'Les scénarios',
+    scenariosTitle: 'Six façons de jouer',
+    scenariosIntro:
+      'Chaque partie suit un scénario, choisi à l’ouverture. Le classement compare les joueurs scénario par scénario.',
+    scenarioPeriod: 'Du {start} au {end}',
     rules: [
       {
         title: 'Le temps ne va que dans un sens',
@@ -209,7 +217,10 @@ export const site = {
     currencyText:
       'Capital, coûts et gains sont tenus dans la devise choisie à l’ouverture. Le classement compare les rendements, pas les montants.',
     finalTitle: 'La cloche va sonner',
+    finalText: 'Une date, une devise, un scénario : votre partie commence.',
     finalCta: 'Ouvrir une partie',
+    credits:
+      'Illustrations : Currier & Ives (1874), magazine Puck (1896-1908), Katsushika Hokusai (vers 1830), domaine public, via Wikimedia Commons.',
   },
 
   /** Politique de confidentialité (/privacy) */

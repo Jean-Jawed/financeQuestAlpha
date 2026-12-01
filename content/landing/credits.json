@@ -47,5 +47,54 @@
     "date": "1893",
     "license": "Domaine public",
     "source": "https://commons.wikimedia.org/wiki/File:Fast_trotting_to_fast_wheels_LCCN2001699087.jpg"
+  },
+  "train": {
+    "title": "American railroad scene- lightning express trains leaving the junction LCCN90708612.jpg",
+    "author": "Currier & Ives",
+    "date": "1874",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:American_railroad_scene-_lightning_express_trains_leaving_the_junction_LCCN90708612.jpg"
+  },
+  "dragon": {
+    "title": "The free silver jabberwock - Keppler. LCCN2012648547 (cropped).jpg",
+    "author": "Keppler, Udo J., 1872-1956, artist",
+    "date": "1896",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:The_free_silver_jabberwock_-_Keppler._LCCN2012648547_(cropped).jpg"
+  },
+  "chateau-cartes": {
+    "title": "A house of cards - Keppler. LCCN2010652338.jpg",
+    "author": "Udo Keppler",
+    "date": "1904",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:A_house_of_cards_-_Keppler._LCCN2010652338.jpg"
+  },
+  "dresseur-ours": {
+    "title": "The boss bear trainer - Keppler. LCCN2011647359.jpg",
+    "author": "Keppler, Udo J., 1872-1956, artist",
+    "date": "1908",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:The_boss_bear_trainer_-_Keppler._LCCN2011647359.jpg"
+  },
+  "klondike": {
+    "title": "Better than Klondike! - Dalrymple. LCCN2012647607.jpg",
+    "author": "Dalrymple, Louis, 1866-1905, artist",
+    "date": "1897",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:Better_than_Klondike!_-_Dalrymple._LCCN2012647607.jpg"
+  },
+  "mitsui": {
+    "title": "Mitsui Store at Surugacho in Edo (5758988567).jpg",
+    "author": "Katsushika Hokusai",
+    "date": "vers 1830-1832",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:Mitsui_Store_at_Surugacho_in_Edo_(5758988567).jpg"
+  },
+  "vague": {
+    "title": "Great Wave off Kanagawa2.jpg",
+    "author": "After Katsushika Hokusai",
+    "date": "vers 1830-1832",
+    "license": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Wave_off_Kanagawa2.jpg"
   }
 }
