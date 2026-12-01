@@ -5,6 +5,13 @@ sur une période donnée.
 
     python scripts/import-yahoo.py --from 2022-01-01 --to 2022-12-31 --dry-run
     python scripts/import-yahoo.py --from 2022-01-01 --to 2022-12-31
+    python scripts/import-yahoo.py --from 2025-01-01 --to 2025-12-31 --symbols ROG,MATIC
+
+Un actif coté en base autour de la période mais muet chez Yahoo (ticker renommé)
+bloque l'écriture, sauf avec --allow-missing.
+
+Les cours importés ne sont pas ouverts aux joueurs d'office : le jeu suit la fenêtre
+publiée, settings.data_start_date / data_end_date, à modifier après contrôle.
 
 Les cours sont ajustés (dividendes et divisions d'actions), comme le reste de la base.
 Yahoo recalcule tout l'historique ajusté à chaque nouveau dividende : les cours
@@ -85,12 +92,25 @@ def main() -> None:
     parser.add_argument('--from', dest='start', required=True, type=date.fromisoformat)
     parser.add_argument('--to', dest='end', required=True, type=date.fromisoformat)
     parser.add_argument('--dry-run', action='store_true', help='tout sauf l\'écriture')
+    parser.add_argument('--symbols', help='limiter l\'import à ces actifs (symboles de la base, séparés par des virgules)')
+    parser.add_argument(
+        '--allow-missing', action='store_true',
+        help='écrire même si des actifs cotés autour de la période ne renvoient rien chez Yahoo',
+    )
     args = parser.parse_args()
+    only = [s.strip() for s in args.symbols.split(',') if s.strip()] if args.symbols else None
 
     with psycopg.connect(database_url(), sslmode='require') as conn:
         assets = conn.execute(
-            'SELECT id, symbol, symbol_yahoo FROM assets WHERE is_active AND symbol_yahoo IS NOT NULL ORDER BY id'
+            '''SELECT id, symbol, symbol_yahoo FROM assets
+               WHERE is_active AND symbol_yahoo IS NOT NULL
+                 AND (%(only)s::text[] IS NULL OR symbol = ANY(%(only)s::text[]))
+               ORDER BY id''',
+            {'only': only},
         ).fetchall()
+        if only and len(assets) != len(only):
+            found = {a[1] for a in assets}
+            sys.exit(f'Actifs introuvables ou inactifs : {", ".join(s for s in only if s not in found)}')
         # Cours déjà en base autour de la période, pour le raccord
         existing = conn.execute(
             '''SELECT asset_id, date, close_price::float FROM prices
@@ -177,9 +197,22 @@ def main() -> None:
     if big_moves:
         print(f'Variations > {MAX_DAILY_MOVE:.0%} en une séance ({len(big_moves)}) : {", ".join(big_moves)}')
 
+    # Actif coté en base juste avant ou après la période, mais muet chez Yahoo : le ticker
+    # a très probablement changé (MATIC-USD devenu POL28321-USD, ROG.SW devenu ROP.SW…)
+    by_symbol = {symbol: asset_id for asset_id, symbol, _ in assets}
+    suspects = [s for s in missing if known.get(by_symbol[s])]
+    if suspects:
+        print(
+            f'\n!!! Ticker Yahoo probablement renommé ({len(suspects)}) : {", ".join(suspects)}'
+            '\n    Ces actifs ont des cours en base autour de la période, mais Yahoo ne renvoie rien.'
+            '\n    Corriger assets.symbol_yahoo, ou relancer avec --allow-missing pour importer sans eux.'
+        )
+
     if args.dry_run:
         print('\nEssai à blanc : rien n\'est écrit.')
         return
+    if suspects and not args.allow_missing:
+        sys.exit('\nImport annulé : rien n\'est écrit.')
 
     with psycopg.connect(database_url(), sslmode='require') as conn:
         with conn.cursor() as cur:
@@ -196,7 +229,15 @@ def main() -> None:
                    SET close_price = EXCLUDED.close_price, volume = EXCLUDED.volume'''
             )
             written = cur.rowcount
+            # Date de mise à jour affichée sur le site ; la fenêtre publiée
+            # (data_start_date, data_end_date) reste un geste manuel, après contrôle
+            cur.execute(
+                "UPDATE settings SET value = now()::text, updated_at = now() WHERE key = 'last_data_update'"
+            )
+            if cur.rowcount == 0:
+                cur.execute("INSERT INTO settings (key, value, updated_at) VALUES ('last_data_update', now()::text, now())")
     print(f'\n{written} cours écrits dans la base.')
+    print('Fenêtre ouverte aux joueurs inchangée : settings.data_start_date / data_end_date.')
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { getQuote } from '@/lib/market/prices';
+import { getTradableQuote } from '@/lib/market/prices';
 import { isGameCurrency } from '@/lib/game/currency';
 import { isValidSymbol } from '@/lib/market/assets';
 import { getApiI18n } from '@/lib/i18n/server';
@@ -48,8 +48,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: api.unsupportedCurrency }, { status: 400 });
     }
 
-    // Récupérer le cours (depuis DB), converti si une devise est demandée
-    const quote = await getQuote(symbol, date, currencyParam ?? 'USD');
+    // Cours négociable (pas trop ancien), converti si une devise est demandée
+    const quote = await getTradableQuote(symbol, date, currencyParam ?? 'USD');
 
     if (!quote) {
       return NextResponse.json(

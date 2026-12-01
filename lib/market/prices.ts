@@ -8,6 +8,7 @@ import { sql } from 'drizzle-orm';
 import { marketQuery, type Price } from './db';
 import { FX_PAIR_SYMBOLS, getUsdRates, ratesFromPairQuotes } from './fx';
 import { fxRate } from '@/lib/game/currency';
+import { isQuoteStale } from './data-window';
 
 // ==========================================
 // TYPES
@@ -208,6 +209,21 @@ export async function getQuote(
 ): Promise<Quote | null> {
   const quotes = await getQuotes([symbol], date, currency);
   return quotes.get(symbol) ?? null;
+}
+
+/**
+ * Cours négociable : comme getQuote, mais null si le dernier cours connu est
+ * trop ancien (cotation suspendue, actif retiré, ticker renommé chez le fournisseur).
+ * La valorisation du portefeuille garde getQuotes : une position sur un actif
+ * suspendu conserve sa dernière valeur connue.
+ */
+export async function getTradableQuote(
+  symbol: string,
+  date: string,
+  currency: string
+): Promise<Quote | null> {
+  const quote = await getQuote(symbol, date, currency);
+  return quote && !isQuoteStale(quote.date, date) ? quote : null;
 }
 
 /**

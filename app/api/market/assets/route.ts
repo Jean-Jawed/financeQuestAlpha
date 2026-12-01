@@ -7,6 +7,7 @@
 import { NextResponse } from 'next/server';
 import { getAssets, getAssetTypes, getMarkets } from '@/lib/market/assets';
 import { getQuotes } from '@/lib/market/prices';
+import { isQuoteStale } from '@/lib/market/data-window';
 import { isGameCurrency } from '@/lib/game/currency';
 import { getScenario } from '@/lib/game/scenarios';
 import { getApiI18n } from '@/lib/i18n/server';
@@ -66,9 +67,14 @@ export async function GET(req: Request) {
     });
 
     // 4. Cours du jour, convertis dans la devise de la partie (une requête batch)
+    //    Un cours trop ancien (cotation suspendue, actif retiré) n'est pas affiché :
+    //    l'actif apparaît « cours indisponible », comme il l'est à la négociation
     const quotes = withQuotes
       ? await getQuotes(assets.map((asset) => asset.symbol), dateParam!, currencyParam!)
       : new Map();
+    for (const [symbol, quote] of quotes) {
+      if (isQuoteStale(quote.date, dateParam!)) quotes.delete(symbol);
+    }
 
     // 5. Transform for Frontend
     const mappedAssets = assets.map((asset) => ({

@@ -9,12 +9,13 @@
  *   l'autre grande place reste ouverte → jour joué
  * - fermeture générale (vendredi saint, Noël, Nouvel An) : 10 à 27, seules
  *   quelques places asiatiques cotent → jour sauté
- * Pas de liste de jours fériés codée en dur : la plage jouable est celle
- * réellement couverte par la base.
+ * Pas de liste de jours fériés codée en dur : la plage jouable est la fenêtre
+ * publiée (table settings), bornée par les cours réellement en base.
  */
 
 import { sql } from 'drizzle-orm';
 import { marketQuery } from './db';
+import { parseSettingDate, publishedWindow } from './data-window';
 
 // ==========================================
 // CONFIGURATION
@@ -31,10 +32,12 @@ const SEARCH_WINDOW_DAYS = 14;
 // ==========================================
 
 export interface PriceCoverage {
-  /** Premier jour de bourse disponible (YYYY-MM-DD) */
+  /** Premier jour de bourse ouvert aux joueurs (YYYY-MM-DD) */
   start: string;
-  /** Dernier jour de bourse disponible (YYYY-MM-DD) */
+  /** Dernier jour de bourse ouvert aux joueurs (YYYY-MM-DD) */
   end: string;
+  /** Dernière mise à jour des cours (settings.last_data_update, YYYY-MM-DD), si connue */
+  updatedAt: string | null;
 }
 
 // ==========================================
@@ -104,7 +107,11 @@ const COVERAGE_TTL_MS = 60 * 60 * 1000; // 1 h : la base n'est mise à jour qu'�
 let coverageCache: { value: PriceCoverage; expiresAt: number } | null = null;
 
 /**
- * Plage de jours de bourse couverte par la base prix
+ * Plage de jours de bourse ouverte aux joueurs
+ *
+ * Fenêtre publiée (settings.data_start_date / data_end_date), bornée par les
+ * cours réellement en base, puis ramenée aux jours de bourse : le premier à
+ * partir du début, le dernier jusqu'à la fin. Voir lib/market/data-window.ts
  */
 export async function getPriceCoverage(): Promise<PriceCoverage> {
   const now = Date.now();
@@ -114,20 +121,40 @@ export async function getPriceCoverage(): Promise<PriceCoverage> {
   }
 
   // MIN/MAX sur la clé de l'index (date, asset_id) : lecture d'index instantanée
-  const [bounds] = await marketQuery(sql`
-    SELECT
-      (SELECT date::text FROM prices ORDER BY date ASC LIMIT 1) AS first_date,
-      (SELECT date::text FROM prices ORDER BY date DESC LIMIT 1) AS last_date
-  `);
-
-  const [start, end] = await Promise.all([
-    findTradingDate(bounds.first_date, 'from'),
-    findTradingDate(bounds.last_date, 'until'),
+  const [[bounds], settings] = await Promise.all([
+    marketQuery(sql`
+      SELECT
+        (SELECT date::text FROM prices ORDER BY date ASC LIMIT 1) AS first_date,
+        (SELECT date::text FROM prices ORDER BY date DESC LIMIT 1) AS last_date
+    `),
+    marketQuery(sql`
+      SELECT key, value FROM settings
+      WHERE key IN ('data_start_date', 'data_end_date', 'last_data_update')
+    `),
   ]);
 
+  const setting = (key: string) => settings.find((row) => row.key === key)?.value ?? null;
+  const data = { start: String(bounds.first_date), end: String(bounds.last_date) };
+  const open =
+    publishedWindow({ start: parseSettingDate(setting('data_start_date')), end: parseSettingDate(setting('data_end_date')) }, data) ??
+    data;
+
+  if (open === data && (setting('data_start_date') || setting('data_end_date'))) {
+    console.warn('[Calendar] Fenêtre publiée hors des données en base : bornes des données utilisées');
+  }
+
+  const [start, end] = await Promise.all([
+    findTradingDate(open.start, 'from'),
+    findTradingDate(open.end, 'until'),
+  ]);
+
+  const updatedAt = setting('last_data_update');
   const value: PriceCoverage = {
-    start: start ?? bounds.first_date,
-    end: end ?? bounds.last_date,
+    // Premier cours plus ancien que le premier jour de bourse (crypto seule cotée
+    // des semaines avant les actions) : le calendrier complet tranche
+    start: start ?? (await getTradingCalendar()).find((date) => date >= open.start) ?? open.start,
+    end: end ?? open.end,
+    updatedAt: updatedAt ? String(updatedAt).slice(0, 10) : null,
   };
   coverageCache = { value, expiresAt: now + COVERAGE_TTL_MS };
 

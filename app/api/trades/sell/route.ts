@@ -15,7 +15,7 @@ import { calculateTransactionPreview } from '@/lib/game/calculations';
 import { settleAction } from '@/lib/game/state';
 import { orderGrants } from '@/lib/xp/hooks';
 import { DuplicateOrderError, duplicateOrderResponse, findClientOrder } from '@/lib/game/client-orders';
-import { getQuote } from '@/lib/market/prices';
+import { getTradableQuote } from '@/lib/market/prices';
 import { checkScenarioOrder } from '@/lib/game/scenario-orders';
 import { sellSchema, validateTradeInputSafe } from '@/lib/game/trade-schemas';
 import { ValidationError } from '@/lib/utils/errors';
@@ -63,7 +63,7 @@ export const POST = withAuth(async (req, { userId }) => {
     //    converti dans la devise de la partie
     const [scenarioError, quote] = await Promise.all([
       checkScenarioOrder(game.scenario, symbol, 'sell'),
-      getQuote(symbol, game.currentDate, game.currency),
+      getTradableQuote(symbol, game.currentDate, game.currency),
     ]);
 
     if (scenarioError) {
