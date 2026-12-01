@@ -9,7 +9,7 @@ export const site = {
     siteName: 'PastFolio',
     defaultTitle: 'PastFolio : jeu de bourse gratuit sur les cours historiques réels',
     defaultDescription:
-      'Simulateur de bourse gratuit : rejouez les marchés séance par séance avec les vrais cours de clôture, sans argent réel. Seul, entre amis ou en classe, avec un classement.',
+      'Simulateur de bourse gratuit : rejouez plus de dix ans de marchés séance par séance avec les vrais cours de clôture, sans argent réel. Seul, entre amis ou en classe, avec un classement.',
     keywords:
       'jeu de bourse, simulateur de bourse, simulation boursière, apprendre à trader, trading fictif, bourse virtuelle, portefeuille virtuel, jeu de trading gratuit',
     homeTitle: 'Jeu de bourse gratuit : rejouez les marchés avec les cours réels',
@@ -83,7 +83,7 @@ export const site = {
     ],
     introPoints: [
       'Gratuit, sans carte bancaire',
-      'Cours de clôture historiques réels',
+      'Plus de dix ans de cours de clôture réels',
       'Actions, indices, matières premières, cryptos et devises',
       'Sept devises de jeu, un classement au rendement',
       'Des parties de groupe entre amis ou en classe',

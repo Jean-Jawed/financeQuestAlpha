@@ -9,6 +9,7 @@ import { marketQuery, type Price } from './db';
 import { FX_PAIR_SYMBOLS, getUsdRates, ratesFromPairQuotes } from './fx';
 import { fxRate } from '@/lib/game/currency';
 import { isQuoteStale } from './data-window';
+import type { CapitalAction } from './capital-actions';
 
 // ==========================================
 // TYPES
@@ -86,6 +87,27 @@ export async function getHistory(
   `);
 
   return results.map(mapPriceRow);
+}
+
+/**
+ * Opérations sur le capital d'un actif entre deux dates incluses (corporate_actions)
+ * L'appelant borne `endDate` au jour simulé : rien n'est dévoilé à l'avance.
+ */
+export async function getCapitalActions(
+  symbol: string,
+  startDate: string,
+  endDate: string
+): Promise<CapitalAction[]> {
+  const results = await marketQuery(sql`
+    SELECT c.date::text AS date, c.ratio
+    FROM corporate_actions c
+    JOIN assets a ON a.id = c.asset_id
+    WHERE a.symbol = ${symbol}
+      AND c.date >= ${startDate}
+      AND c.date <= ${endDate}
+    ORDER BY c.date ASC
+  `);
+  return results.map((row) => ({ date: String(row.date), ratio: Number(row.ratio) }));
 }
 
 /**

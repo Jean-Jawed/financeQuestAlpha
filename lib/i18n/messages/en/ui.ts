@@ -452,6 +452,13 @@ export const ui: UiMessages = {
       inCurrency: 'Prices in {currency}',
       overPeriod: 'over the period',
       costLine: 'Your cost price',
+      capital: {
+        split: '{n}-for-1 share split on {date}',
+        reverse: '{n}-to-1 reverse split on {date}',
+        bonus: 'Bonus shares ({n} for 10) on {date}',
+        adjustment: 'Capital operation (spin-off, distribution…) on {date}',
+        adjusted: 'Earlier prices are adjusted accordingly, so the chart stays comparable.',
+      },
       hint: 'Hover over the chart to read prices.',
       hintTouch: 'Slide your finger along the chart to read prices.',
       stats: {

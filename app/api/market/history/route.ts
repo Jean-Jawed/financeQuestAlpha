@@ -4,7 +4,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { getHistory } from '@/lib/market/prices';
+import { getCapitalActions, getHistory } from '@/lib/market/prices';
 import { isValidSymbol } from '@/lib/market/assets';
 import { getApiI18n } from '@/lib/i18n/server';
 
@@ -43,7 +43,11 @@ export async function GET(req: Request) {
     }
 
     // Récupérer l'historique (depuis DB)
-    const history = await getHistory(symbol, from, to);
+    // Opérations sur le capital de la période (le client demande jusqu'au jour simulé)
+    const [history, events] = await Promise.all([
+      getHistory(symbol, from, to),
+      getCapitalActions(symbol, from, to).catch(() => []),
+    ]);
 
     if (!history || history.length === 0) {
       return NextResponse.json(
@@ -67,6 +71,7 @@ export async function GET(req: Request) {
       data: {
         symbol,
         history: formattedHistory,
+        events,
       },
     });
   } catch (error) {

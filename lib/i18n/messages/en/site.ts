@@ -10,7 +10,7 @@ export const site: SiteMessages = {
     siteName: 'PastFolio',
     defaultTitle: 'PastFolio: a free stock market game on real historical prices',
     defaultDescription:
-      'Free stock market simulator: replay the markets one session at a time with real closing prices, no real money involved. Alone, with friends or in class, with a leaderboard.',
+      'Free stock market simulator: replay more than ten years of markets one session at a time with real closing prices, no real money involved. Alone, with friends or in class, with a leaderboard.',
     keywords:
       'stock market game, stock market simulator, trading simulator, learn to trade, paper trading, virtual stock exchange, virtual portfolio, free trading game',
     homeTitle: 'Free stock market game: replay the markets with real prices',
@@ -84,7 +84,7 @@ export const site: SiteMessages = {
     ],
     introPoints: [
       'Free, no credit card',
-      'Real historical closing prices',
+      'More than ten years of real closing prices',
       'Stocks, indices, commodities, crypto and currencies',
       'Seven game currencies, a leaderboard ranked by return',
       'Group games with friends or in class',

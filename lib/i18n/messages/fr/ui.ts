@@ -452,6 +452,13 @@ export const ui = {
       inCurrency: 'Cours en {currency}',
       overPeriod: 'sur la période',
       costLine: 'Votre prix de revient',
+      capital: {
+        split: 'Action divisée par {n} le {date}',
+        reverse: 'Regroupement de {n} actions en une le {date}',
+        bonus: 'Attribution d’actions gratuites ({n} pour 10) le {date}',
+        adjustment: 'Opération sur le capital (scission, distribution…) le {date}',
+        adjusted: 'Les cours antérieurs sont ajustés d’autant : la courbe reste comparable.',
+      },
       hint: 'Survolez la courbe pour lire les cours.',
       hintTouch: 'Glissez le doigt sur la courbe pour lire les cours.',
       stats: {

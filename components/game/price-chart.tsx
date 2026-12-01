@@ -13,6 +13,7 @@ import { useI18n } from '@/lib/i18n/client';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { computePriceStats, pctChange, type PricePoint } from '@/lib/market/price-stats';
 import { cn } from '@/lib/utils/cn';
+import { describeCapitalAction, type CapitalAction } from '@/lib/market/capital-actions';
 
 // ==========================================
 // TYPES
@@ -67,6 +68,7 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
   const t = m.game.chart;
   const gradientId = useId();
   const [history, setHistory] = useState<PricePoint[] | null>(null);
+  const [events, setEvents] = useState<CapitalAction[]>([]);
   const [failed, setFailed] = useState(false);
   const [period, setPeriod] = useState<Period>('m3');
   const [hover, setHover] = useState<number | null>(null);
@@ -76,6 +78,7 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
   useEffect(() => {
     let cancelled = false;
     setHistory(null);
+    setEvents([]);
     setFailed(false);
 
     const params = new URLSearchParams({ symbol, from: shiftDate(currentDate, -PERIOD_DAYS.y1), to: currentDate });
@@ -91,6 +94,10 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
           }))
           .filter((p: PricePoint) => p.close > 0);
         setHistory(points);
+        // Jamais au-delà du jour simulé (la requête s'arrête déjà à currentDate)
+        setEvents(
+          ((json.data?.events ?? []) as CapitalAction[]).filter((e) => e.date <= currentDate && Number(e.ratio) > 0)
+        );
       })
       .catch(() => !cancelled && setFailed(true));
 
@@ -160,6 +167,18 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
     let at = points.length - 1;
     while (at > 0 && points[at].date > trade.date) at--;
     return [{ key: `${trade.date}-${k}`, at, ...TRADE_MARKS[trade.type] }];
+  });
+
+  // Opérations sur le capital : repère sur la courbe si la date est dans la période affichée
+  const capitalMarks = events.flatMap((event) => {
+    if (event.date < points[0].date) return [];
+    let at = points.length - 1;
+    while (at > 0 && points[at].date > event.date) at--;
+    return [{ key: event.date, at }];
+  });
+  const capitalNotes = events.map((event) => {
+    const { kind, n } = describeCapitalAction(Number(event.ratio));
+    return { key: event.date, text: fmt(t.capital[kind], { n, date: f.date(event.date) }) };
   });
 
   // Quatre repères de dates, répartis sur la période
@@ -310,6 +329,14 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
             {mark.letter}
           </span>
         ))}
+        {capitalMarks.map((mark) => (
+          <span
+            key={mark.key}
+            aria-hidden="true"
+            className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-ink bg-paper shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+            style={{ left: `${xRatio(mark.at) * 100}%`, top: `${yRatio(points[mark.at].close) * 100}%` }}
+          />
+        ))}
         {costPrice !== undefined && (
           <span
             className="label pointer-events-none absolute right-1 -translate-y-full bg-ink/80 px-1 text-[9px] text-paper-dim"
@@ -342,6 +369,20 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
         ))}
       </div>
       <p className="mt-1 text-[10px] text-paper-faint">{touch ? t.hintTouch : t.hint}</p>
+
+      {/* Opérations sur le capital de l'année écoulée (repère ◆ sur la courbe) */}
+      {capitalNotes.length > 0 && (
+        <ul className="mt-2 space-y-1 rounded border border-line bg-ink-2 px-3 py-2 text-xs text-paper-dim">
+          {capitalNotes.map((note) => (
+            <li key={note.key} className="flex gap-2">
+              <span aria-hidden="true" className="text-paper">◆</span>
+              <span>
+                {note.text}. {t.capital.adjusted}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* Chiffres clés (sur un an d'historique) */}
       {statItems.length > 0 && (
