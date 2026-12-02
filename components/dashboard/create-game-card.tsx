@@ -114,7 +114,7 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
         <p className="label mt-3 text-brass-bright">{isFirst ? t.firstTitle : t.blankTitle}</p>
         <h3 className="mt-1 font-display text-2xl font-semibold text-paper">{t.title}</h3>
         <p className="mt-2 max-w-xs text-sm text-paper-dim">{t.cardText}</p>
-        <EnamelButton tone="brass" className="mt-5 after:absolute after:inset-0 after:content-['']" onClick={() => setIsModalOpen(true)}>
+        <EnamelButton tone="brass" className="enamel-stretched mt-5 after:absolute after:inset-0 after:content-['']" onClick={() => setIsModalOpen(true)}>
           {t.cta}
         </EnamelButton>
       </Frame>

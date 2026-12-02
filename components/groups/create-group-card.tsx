@@ -133,7 +133,7 @@ export function CreateGroupCard({ minDate, maxDate, dataEnd, defaultCurrency }: 
         />
         <h3 className="mt-3 font-display text-xl font-semibold text-paper">{t.cardTitle}</h3>
         <p className="mt-2 max-w-xs text-sm text-paper-dim">{t.cardText}</p>
-        <EnamelButton tone="brass" className="mt-4 after:absolute after:inset-0 after:content-['']" onClick={() => setOpen(true)}>
+        <EnamelButton tone="brass" className="enamel-stretched mt-4 after:absolute after:inset-0 after:content-['']" onClick={() => setOpen(true)}>
           {t.cta}
         </EnamelButton>
       </Frame>

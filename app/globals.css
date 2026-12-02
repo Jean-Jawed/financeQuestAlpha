@@ -242,6 +242,15 @@
   .enamel:active:not(:disabled) {
     transform: translateY(4px);
   }
+  /* Bouton dont le ::after couvre toute la carte (lien étiré) : un filter ou un
+     transform ferait du bouton le bloc conteneur du ::after, qui rétrécirait au
+     survol (curseur qui clignote) ou à l'appui (clic perdu). On s'en passe. */
+  .enamel.enamel-stretched:hover:not(:disabled) {
+    filter: none;
+  }
+  .enamel.enamel-stretched:active:not(:disabled) {
+    transform: none;
+  }
   .enamel:disabled {
     filter: grayscale(0.5) brightness(0.8);
     cursor: not-allowed;

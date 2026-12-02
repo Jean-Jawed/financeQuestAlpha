@@ -94,7 +94,7 @@ export function GameCard({ game, group }: GameCardProps) {
       <Link
         href={href(`/game/${game.id}`)}
         className={cn(
-          'enamel mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 font-label text-sm font-semibold uppercase tracking-[0.12em] after:absolute after:inset-0 after:content-[""]',
+          'enamel enamel-stretched mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 font-label text-sm font-semibold uppercase tracking-[0.12em] after:absolute after:inset-0 after:content-[""]',
           ended ? 'enamel-green' : 'enamel-brass'
         )}
       >
