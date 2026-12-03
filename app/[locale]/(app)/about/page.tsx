@@ -20,7 +20,8 @@ import { getCatalogSummary, type CatalogCategory } from '@/lib/market/assets';
 import { loadCoverage } from '@/lib/market/coverage-display';
 import { GAME_CURRENCIES, STARTING_CAPITAL, type GameCurrency } from '@/lib/game/currency';
 import { SHORT_MARGIN_RATIO } from '@/lib/game/portfolio-math';
-import { SCENARIOS, type ScenarioId } from '@/lib/game/scenarios';
+import { SCENARIOS } from '@/lib/game/scenarios';
+import { SCENARIO_VISUALS } from '@/lib/game/visuals';
 import { INTL_LOCALE } from '@/lib/i18n/config';
 import { getServerMessages } from '@/lib/i18n/messages';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
@@ -73,15 +74,6 @@ const RULE_VISUALS: Array<{ image: string; width: number; height: number; enamel
 /** Illustration et couleur de chaque scénario */
 /** Dossiers de la Gazette proposés en fin de page, dans cet ordre */
 const READING_IDS = ['krachs', 'avant-de-trader', 'pourquoi-traders-perdent'];
-
-const SCENARIO_VISUALS: Record<ScenarioId, { image: string; enamel: Enamel; focus?: string }> = {
-  libre: { image: '/landing/dragon.webp', enamel: 'green', focus: 'center 35%' },
-  'ruee-bancaire': { image: '/landing/chateau-cartes.webp', enamel: 'red', focus: 'center 25%' },
-  ours: { image: '/landing/dresseur-ours.webp', enamel: 'amber' },
-  crypto: { image: '/landing/klondike.webp', enamel: 'violet', focus: 'center 45%' },
-  orient: { image: '/landing/mitsui.webp', enamel: 'teal' },
-  diamant: { image: '/landing/vague.webp', enamel: 'blue' },
-};
 
 /** Picto et couleur des familles d'actifs (asset_types.code) */
 const FAMILY_PICTOS: Record<string, { name: PictoName; enamel: Enamel }> = {

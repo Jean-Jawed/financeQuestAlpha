@@ -9,6 +9,7 @@ import { getSessionState } from '@/lib/auth/session';
 import { WelcomeCard } from '@/components/dashboard/welcome-card';
 import { Plate } from '@/components/machine/frame';
 import { CreateGameCard } from '@/components/dashboard/create-game-card';
+import { CRISIS_PRESETS } from '@/lib/game/groups';
 import { CreateGroupCard } from '@/components/groups/create-group-card';
 import { JoinGroupCard } from '@/components/groups/join-group-card';
 import { groupsByGame } from '@/lib/game/group-server';
@@ -27,6 +28,7 @@ import { loadProfile } from '@/lib/profile/server';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { pageMetadata } from '@/lib/seo';
 import { latestStartDate } from '@/lib/game/scenarios';
+import { MAX_ACTIVE_GAMES } from '@/lib/game/validations';
 import type { GameWithStats } from '@/types/game';
 
 // ==========================================
@@ -45,8 +47,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 // PAGE
 // ==========================================
 
-export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function DashboardPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  /** ?crise= : arrivée depuis « Revivre cette crise » (accueil) */
+  searchParams: Promise<{ crise?: string }>;
+}) {
   const { ui, fmt, href } = getI18n(await resolveLocale(params));
+  const { crise } = await searchParams;
+  const initialCrisis = CRISIS_PRESETS.find((preset) => preset.id === crise)?.id;
 
   // Auth déjà vérifiée par le proxy
   const session = await getSessionState();
@@ -116,8 +127,6 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     console.error('[Dashboard] Error loading games:', error);
   }
 
-  // Limite de 5 parties actives (voir validateGameCreation)
-  const MAX_ACTIVE_GAMES = 5;
   const activeGames = games.filter((g) => g.status === 'active').length;
   const endedGames = games.filter((g) => g.status === 'completed');
   const bestReturn = games.length > 0 ? Math.max(...games.map((g) => g.returnPercentage)) : null;
@@ -147,6 +156,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             <p className="label">{fmt(ui.dashboard.activeGames, { active: activeGames, max: MAX_ACTIVE_GAMES })}</p>
           </div>
 
+          {/* Arrivée par « Revivre cette crise » alors que le plafond de parties est atteint */}
+          {initialCrisis && activeGames >= MAX_ACTIVE_GAMES && (
+            <p role="status" className="mb-7 rounded border border-brass/40 bg-brass/10 px-4 py-3 text-paper">
+              {fmt(ui.dashboard.crisisLimit, { crisis: ui.groups.crises[initialCrisis], max: MAX_ACTIVE_GAMES })}
+            </p>
+          )}
+
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
             {games
               .filter((game) => game.status !== 'completed')
@@ -160,6 +176,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 dataEnd={coverage.end}
                 isFirst={gamesPlayed === 0}
                 defaultCurrency={preferredCurrency}
+                initialCrisis={initialCrisis}
               />
             )}
           </div>

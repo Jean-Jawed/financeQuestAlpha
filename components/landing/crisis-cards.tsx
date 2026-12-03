@@ -16,6 +16,8 @@ export interface CrisisCard {
   imagePosition?: string;
   title: string;
   text: string;
+  /** Lien propre à la carte (la crise présélectionnée), sinon le lien commun */
+  href?: string;
 }
 
 interface CrisisCardsProps {
@@ -52,7 +54,7 @@ export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDat
         {cards.map((card, index) => (
           <li key={card.id}>
             <Link
-              href={href}
+              href={card.href ?? href}
               className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-ink-2 transition-[border-color,transform] hover:-translate-y-1 hover:border-brass/60"
             >
               <div className="relative aspect-[16/10] overflow-hidden">

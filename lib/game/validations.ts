@@ -22,7 +22,7 @@ export interface ValidationResult {
 }
 
 /** Parties en cours simultanées par joueur */
-export const MAX_ACTIVE_GAMES = 5;
+export const MAX_ACTIVE_GAMES = 10;
 
 // ==========================================
 // VALIDATION FUNCTIONS
@@ -384,7 +384,7 @@ export async function validateGameCreation(
       };
     }
 
-    // 3. Vérifier le nombre de games actives de l'utilisateur (limite 5)
+    // 3. Vérifier le nombre de games actives de l'utilisateur (MAX_ACTIVE_GAMES)
     const activeGames = await db.query.games.findMany({
       where: and(eq(games.userId, userId), eq(games.status, 'active')),
     });

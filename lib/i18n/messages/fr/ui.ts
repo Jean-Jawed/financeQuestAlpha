@@ -172,6 +172,7 @@ export const ui = {
     archiveEmpty: 'Vos parties terminées apparaîtront ici.',
     myGames: 'Mes titres',
     activeGames: '{active} / {max} parties en cours',
+    crisisLimit: 'Pour revivre {crisis}, terminez d’abord une de vos {max} parties en cours (bouton « Prendre ma retraite » dans la partie).',
     gameCard: {
       serial: 'Titre n° {serial}',
       session: 'Séance du {date}',
@@ -198,6 +199,9 @@ export const ui = {
         'Les actifs restent cotés dans leur devise (dollar, yen…) et sont convertis au taux de change du jour simulé.',
       startDate: 'Date de départ',
       startDateHint: 'Si ce jour n’est pas une séance (week-end, férié), la partie commence à la suivante.',
+      crisisTitle: 'Revivre une crise',
+      crisisHint: 'Un clic fixe la date de départ juste avant la tempête. Les règles du scénario choisi plus haut s’appliquent.',
+      orPickDate: 'Ou choisissez votre date',
       startDateRange: 'Cours du {start} au {end} · départ au plus tard le {last}.',
       pickDate: 'Veuillez sélectionner une date de départ',
       opening: 'Ouverture de la partie…',

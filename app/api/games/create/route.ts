@@ -91,7 +91,7 @@ export const POST = withAuth(async (req, { userId }) => {
       adjustmentMessage = fmt(api.dateAdjusted, { requested: f.date(requestedStartDate), start: f.date(adjustedStartDate) });
     }
 
-    // 3. Valider la création du game (plage de données, limite 5 games)
+    // 3. Valider la création du game (plage de données, limite MAX_ACTIVE_GAMES)
     const validationResult = await validateGameCreation(userId, adjustedStartDate);
     if (!validationResult.valid) {
       return NextResponse.json({ error: validationResult.error }, { status: 400 });

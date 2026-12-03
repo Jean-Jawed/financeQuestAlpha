@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createMiddlewareClient } from '@/lib/supabase/middleware';
 import { FALLBACK_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from '@/lib/i18n/config';
-import { getPathLocale, localizePath, stripLocale } from '@/lib/i18n/paths';
+import { getPathLocale, isSafeRedirect, localizePath, stripLocale } from '@/lib/i18n/paths';
 
 // ==========================================
 // CONFIGURATION
@@ -160,12 +160,17 @@ export async function proxy(req: NextRequest) {
 
     if (isProtectedPage && !isAuthenticated) {
       const loginUrl = new URL(localizePath(pathLocale, '/login'), req.url);
-      loginUrl.searchParams.set('redirect', pathname);
+      // Chemin et paramètres (ex. ?crise=) : on revient exactement à la page demandée
+      loginUrl.searchParams.set('redirect', pathname + req.nextUrl.search);
       return NextResponse.redirect(loginUrl);
     }
 
     if (isAuthPage && isAuthenticated) {
-      return NextResponse.redirect(new URL(localizePath(pathLocale, '/dashboard'), req.url));
+      // Déjà connecté : la page demandée (?redirect=, chemin interne seulement),
+      // par exemple le tableau de bord avec une crise présélectionnée
+      const requested = req.nextUrl.searchParams.get('redirect');
+      const target = isSafeRedirect(requested) ? requested : localizePath(pathLocale, '/dashboard');
+      return NextResponse.redirect(new URL(target, req.url));
     }
 
     response = authResponse;

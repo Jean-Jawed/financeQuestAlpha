@@ -172,6 +172,7 @@ export const ui: UiMessages = {
     archiveEmpty: 'Your finished games will appear here.',
     myGames: 'My certificates',
     activeGames: '{active} / {max} games in progress',
+    crisisLimit: 'To relive {crisis}, first finish one of your {max} games in progress (the “Retire” button in the game).',
     gameCard: {
       serial: 'Certificate no. {serial}',
       session: 'Session of {date}',
@@ -198,6 +199,9 @@ export const ui: UiMessages = {
         'Assets stay quoted in their own currency (dollar, yen…) and are converted at the exchange rate of the simulated day.',
       startDate: 'Starting date',
       startDateHint: 'If that day is not a trading session (weekend, holiday), the game starts on the next one.',
+      crisisTitle: 'Relive a crisis',
+      crisisHint: 'One click sets the starting date just before the storm. The rules of the scenario chosen above still apply.',
+      orPickDate: 'Or pick your own date',
       startDateRange: 'Prices from {start} to {end} · start no later than {last}.',
       pickDate: 'Please pick a starting date',
       opening: 'Opening the game…',

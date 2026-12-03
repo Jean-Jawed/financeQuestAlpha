@@ -28,7 +28,8 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { InstallTelegram } from '@/components/pwa/install';
 import { wikidataThings, wikidataUrl } from '@/lib/wikidata';
 import { ArticleCard } from '@/components/mag/article-card';
-import { CRISIS_PRESETS } from '@/lib/game/groups';
+import { CRISIS_PRESETS, type CrisisPresetId } from '@/lib/game/groups';
+import { CRISIS_VISUALS } from '@/lib/game/visuals';
 import { getTickerData, type TickerData } from '@/lib/market/ticker';
 import { coverageParams, coverageYears, faqWithCoverage, loadCoverage } from '@/lib/market/coverage-display';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
@@ -64,20 +65,8 @@ const HERO_SESSIONS = [
 ] as const;
 
 /** Crises en cartes (le Covid a sa propre scène) et leur caricature d'époque */
-const CRISIS_IMAGES = {
-  'chine-2015': '/landing/oeuf.webp',
-  'brexit-2016': '/landing/tourbillon.webp',
-  'bitcoin-2017': '/landing/bulles.webp',
-  'automne-2018': '/landing/ours.webp',
-  'inflation-2022': '/landing/bulle-gonflee.webp',
-  'banques-2023': '/landing/fou-argent.webp',
-} as const;
-
-/** Cadrage des illustrations hautes dans les cartes (CSS object-position) */
-const CRISIS_FOCUS: Partial<Record<keyof typeof CRISIS_IMAGES, string>> = {
-  'inflation-2022': 'center 15%',
-  'automne-2018': 'center 35%',
-};
+/** Crises présentées en cartes (le Covid a sa propre scène juste au-dessus) */
+const HOME_CRISES: CrisisPresetId[] = ['chine-2015', 'brexit-2016', 'bitcoin-2017', 'automne-2018', 'inflation-2022', 'banques-2023'];
 
 /** Questions de la FAQ reprises sur l'accueil */
 const HOME_FAQ_COUNT = 4;
@@ -110,10 +99,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     date: s.date,
     label: landing.sessions[s.id],
   }));
+  // « Revivre cette crise » : inscription (ou connexion), puis le formulaire de
+  // nouvelle partie ouvert sur cette crise
+  const crisisHref = (id: CrisisPresetId) =>
+    `${href('/signup')}?redirect=${encodeURIComponent(`${href('/dashboard')}?crise=${id}`)}`;
+
   const crisisCards: CrisisCard[] = CRISIS_PRESETS.flatMap((preset) => {
-    const id = preset.id as keyof typeof CRISIS_IMAGES;
-    if (!(id in CRISIS_IMAGES) || !inWindow(preset.start)) return [];
-    return [{ id, start: preset.start, image: CRISIS_IMAGES[id], imagePosition: CRISIS_FOCUS[id], ...landing.crises.cards[id] }];
+    const id = preset.id as (typeof HOME_CRISES)[number] & keyof typeof landing.crises.cards;
+    if (!HOME_CRISES.includes(id) || !inWindow(preset.start)) return [];
+    return [{ id, start: preset.start, image: CRISIS_VISUALS[id].image, imagePosition: CRISIS_VISUALS[id].focus, href: crisisHref(id), ...landing.crises.cards[id] }];
   });
 
   const stats = [
@@ -231,7 +225,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </section>
 
         {/* Exemple de scénario, puis les autres crises */}
-        <CrashScene {...landing.crash} ctaHref={href('/signup')} />
+        <CrashScene {...landing.crash} ctaHref={crisisHref('covid-2020')} />
         <CrisisCards
           eyebrow={landing.crises.eyebrow}
           title={landing.crises.title}

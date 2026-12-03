@@ -28,6 +28,13 @@ export function SignupForm() {
   const { m, href, locale } = useI18n();
   const t = m.auth;
 
+  // Lien « J'ai déjà un compte » : garde la page demandée (?redirect=)
+  const [loginHref, setLoginHref] = useState(href('/login'));
+  useEffect(() => {
+    const redirect = new URLSearchParams(window.location.search).get('redirect');
+    if (isSafeRedirect(redirect)) setLoginHref(`${href('/login')}?redirect=${encodeURIComponent(redirect)}`);
+  }, [href]);
+
   const [name, setName] = useState('');
   const [nameStatus, setNameStatus] = useState<NameStatus>('idle');
   const [nameMessage, setNameMessage] = useState('');
@@ -219,7 +226,7 @@ export function SignupForm() {
         <div className="mt-8 border-t border-line pt-6 text-center">
           <p className="text-sm text-paper-dim">
             {t.signup.hasAccount}{' '}
-            <Link href={href('/login')} className="font-medium text-brass underline-offset-4 hover:text-brass-bright hover:underline">
+            <Link href={loginHref} className="font-medium text-brass underline-offset-4 hover:text-brass-bright hover:underline">
               {t.signup.loginLink}
             </Link>
           </p>

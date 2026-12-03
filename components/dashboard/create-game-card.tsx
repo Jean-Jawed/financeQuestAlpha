@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Frame } from '@/components/machine/frame';
 import { EnamelButton } from '@/components/machine/instruments';
 import { showXp } from '@/components/xp/xp-feedback';
@@ -20,6 +20,8 @@ import { useI18n } from '@/lib/i18n/client';
 import { INTL_LOCALE } from '@/lib/i18n/config';
 import { playSound } from '@/lib/sound';
 import { DEFAULT_SCENARIO, getScenario, type ScenarioId } from '@/lib/game/scenarios';
+import { CRISIS_PRESETS, type CrisisPresetId } from '@/lib/game/groups';
+import { CrisisPicker } from './crisis-picker';
 import { ScenarioPicker } from './scenario-picker';
 import {
   DEFAULT_GAME_CURRENCY,
@@ -43,13 +45,15 @@ interface CreateGameCardProps {
   isFirst?: boolean;
   /** Devise de jeu préférée du profil */
   defaultCurrency?: GameCurrency;
+  /** Crise demandée depuis l'accueil (?crise=) : formulaire ouvert, date déjà fixée */
+  initialCrisis?: CrisisPresetId;
 }
 
 // ==========================================
 // COMPONENT
 // ==========================================
 
-export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, defaultCurrency }: CreateGameCardProps) {
+export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, defaultCurrency, initialCrisis }: CreateGameCardProps) {
   const router = useRouter();
   const { toast } = useToast();
   const { m, f, fmt, locale } = useI18n();
@@ -64,6 +68,18 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
   // Période imposée : la date de départ est celle du scénario
   const period = getScenario(scenario).rules.period;
   const [loading, setLoading] = useState(false);
+
+  // Arrivée depuis « Revivre cette crise » : ouvrir le formulaire sur cette crise,
+  // puis retirer ?crise= de l'adresse (un rechargement ne le rouvre pas)
+  useEffect(() => {
+    const preset = CRISIS_PRESETS.find((p) => p.id === initialCrisis);
+    if (!preset || preset.start < minDate || preset.start > maxDate) return;
+    setStartDate(preset.start);
+    setIsModalOpen(true);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('crise');
+    window.history.replaceState(window.history.state, '', url);
+  }, [initialCrisis, minDate, maxDate]);
 
   async function handleCreateGame() {
     if (!period && !startDate) {
@@ -158,17 +174,20 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
               {fmt(m.scenarios.periodFixed, { start: f.date(period.start), end: f.date(period.end) })}
             </p>
           ) : (
-            <Input
-              id="game-start-date"
-              type="date"
-              label={t.startDate}
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              min={minDate}
-              max={maxDate}
-              disabled={loading}
-              helperText={`${fmt(t.startDateRange, { start: f.date(minDate), end: f.date(dataEnd), last: f.date(maxDate) })} ${t.startDateHint}`}
-            />
+            <>
+              <CrisisPicker value={startDate} onPick={setStartDate} minDate={minDate} maxDate={maxDate} disabled={loading} />
+              <Input
+                id="game-start-date"
+                type="date"
+                label={t.orPickDate}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                min={minDate}
+                max={maxDate}
+                disabled={loading}
+                helperText={`${fmt(t.startDateRange, { start: f.date(minDate), end: f.date(dataEnd), last: f.date(maxDate) })} ${t.startDateHint}`}
+              />
+            </>
           )}
 
           {loading && (
