@@ -112,6 +112,7 @@ export const site = {
         intro: 'Une partie peut commencer la veille d’un krach célèbre. Seul ou en groupe, saurez-vous garder la tête froide ?',
         cta: 'Revivre cette crise',
         more: 'Voir les six scénarios du jeu',
+        article: 'Les grands krachs de l’histoire, racontés par la Gazette',
         cards: {
           'chine-2015': { title: 'Le krach chinois', text: 'Août 2015 : le yuan est dévalué, Shanghai perd 8,5 % en une séance et entraîne le monde.' },
           'brexit-2016': { title: 'Le Brexit', text: 'Juin 2016 : le Royaume-Uni vote la sortie de l’Europe, la livre tombe au plus bas depuis 1985.' },
@@ -196,6 +197,10 @@ export const site = {
     ctaSecondary: 'J’ai déjà un compte',
     ctaNote: 'Gratuit · Sans carte bancaire · Argent fictif',
     scenariosCta: 'Choisir mon scénario et jouer',
+    readEyebrow: 'La Gazette',
+    readTitle: 'Pour aller plus loin',
+    readIntro: 'Trois dossiers pour comprendre ce que le jeu vous fait vivre.',
+    readMore: 'Tous les articles',
     finalSteps: [
       { title: 'Créez votre compte', text: 'Une adresse e-mail et un mot de passe : trente secondes.' },
       { title: 'Ouvrez une partie', text: 'Une date de départ, une devise, un scénario.' },

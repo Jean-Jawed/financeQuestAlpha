@@ -4,7 +4,7 @@
 
 import { ArchiveFigure } from '@/components/mag/figures';
 import { DiversificationDiagram, FeesDiagram, LossRecoveryDiagram, ShortPayoffDiagram, SpreadDiagram } from '@/components/mag/diagrams';
-import { Definition, Em, H2, InlineCta, KeyFigure, List, P } from '@/components/mag/prose';
+import { Definition, Em, H2, InlineCta, KeyFigure, List, MagLink, P } from '@/components/mag/prose';
 import { getSiteMessages } from '@/lib/i18n/messages';
 import { localizePath } from '@/lib/i18n/paths';
 import type { TocEntry } from '../index';
@@ -124,7 +124,11 @@ export default function Article() {
       <DiversificationDiagram locale="en" />
 
       <KeyFigure value="5 to 10%">
-        A widespread rule of prudence: never commit more than 5 to 10% of your capital to a single position.
+        A widespread rule of prudence: never commit more than 5 to 10% of{' '}
+        <MagLink id="combien-pour-commencer" locale="en">
+          your capital
+        </MagLink>{' '}
+        to a single position.
       </KeyFigure>
 
       <InlineCta href={SIGNUP} label={mag.ctaInlineLabel} button={mag.ctaInlineButton}>
@@ -188,8 +192,11 @@ export default function Article() {
       <P>
         Leverage does not change the quality of a decision; it only changes how fast you win or lose. For a
         beginner, it turns ordinary mistakes into irreversible losses. European regulators actually require CFD
-        brokers, who sell highly leveraged products, to display the share of retail accounts that lose money: it
-        is often above 70%.
+        brokers, who sell highly leveraged products, to display the share of retail accounts that{' '}
+        <MagLink id="pourquoi-traders-perdent" locale="en">
+          lose money
+        </MagLink>
+        : it is often above 70%.
       </P>
 
       <H2 id="biases">Your worst enemies: your own biases</H2>

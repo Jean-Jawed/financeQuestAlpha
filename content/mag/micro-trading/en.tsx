@@ -4,7 +4,7 @@
 
 import { ArchiveFigure } from '@/components/mag/figures';
 import { LatencyDiagram, MarketMakingDiagram } from '@/components/mag/diagrams';
-import { Definition, Em, H2, H3, InlineCta, KeyFigure, List, P, Table } from '@/components/mag/prose';
+import { Definition, Em, H2, H3, InlineCta, KeyFigure, List, MagLink, P, Table } from '@/components/mag/prose';
 import { getSiteMessages } from '@/lib/i18n/messages';
 import { localizePath } from '@/lib/i18n/paths';
 import type { TocEntry } from '../index';
@@ -207,7 +207,13 @@ export default function Article() {
         learn from.
       </P>
       <List ordered>
-        <li>Rules written in advance: when to enter, when to exit, how much to commit.</li>
+        <li>
+          Rules written in advance: when to enter, when to exit,{' '}
+          <MagLink id="combien-pour-commencer" locale="en">
+            how much to commit
+          </MagLink>
+          .
+        </li>
         <li>A loss limit per position and per day, respected without exception.</li>
         <li>Testing the rules on historical data, while distrusting results that look too good.</li>
         <li>Tracking costs: fees and spreads often turn a gain into a loss.</li>

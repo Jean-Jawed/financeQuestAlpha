@@ -4,7 +4,7 @@
 
 import { ArchiveFigure } from '@/components/mag/figures';
 import { LatencyDiagram, MarketMakingDiagram } from '@/components/mag/diagrams';
-import { Definition, Em, H2, H3, InlineCta, KeyFigure, List, P, Table } from '@/components/mag/prose';
+import { Definition, Em, H2, H3, InlineCta, KeyFigure, List, MagLink, P, Table } from '@/components/mag/prose';
 import { getSiteMessages } from '@/lib/i18n/messages';
 import { localizePath } from '@/lib/i18n/paths';
 import type { TocEntry } from '../index';
@@ -217,10 +217,22 @@ export default function Article() {
         investisseur peut s’inspirer.
       </P>
       <List ordered>
-        <li>Des règles écrites à l’avance : quand entrer, quand sortir, combien engager.</li>
+        <li>
+          Des règles écrites à l’avance : quand entrer, quand sortir,{' '}
+          <MagLink id="combien-pour-commencer" locale="fr">
+            combien engager
+          </MagLink>
+          .
+        </li>
         <li>Une limite de perte par position et par jour, respectée sans exception.</li>
         <li>Un test des règles sur des données historiques, en se méfiant des résultats trop beaux.</li>
-        <li>Un suivi des coûts : frais et fourchettes changent souvent un gain en perte.</li>
+        <li>
+          Un suivi des coûts : frais et fourchettes changent souvent un gain en perte, l’une des{' '}
+          <MagLink id="pourquoi-traders-perdent" locale="fr">
+            raisons pour lesquelles la plupart des particuliers perdent
+          </MagLink>
+          .
+        </li>
         <li>Un journal des ordres, relu à froid pour comprendre ce qui a marché, ou non.</li>
       </List>
       <P>

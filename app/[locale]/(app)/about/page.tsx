@@ -13,6 +13,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Rosette } from '@/components/brand/guilloche';
 import { GroupShowcase } from '@/components/landing/group-showcase';
+import { ArticleCard } from '@/components/mag/article-card';
+import { articlePath, listArticles } from '@/content/mag';
 import { ENAMELS, Picto, type Enamel, type PictoName } from '@/components/landing/pictos';
 import { getCatalogSummary, type CatalogCategory } from '@/lib/market/assets';
 import { loadCoverage } from '@/lib/market/coverage-display';
@@ -69,6 +71,9 @@ const RULE_VISUALS: Array<{ image: string; width: number; height: number; enamel
 ];
 
 /** Illustration et couleur de chaque scénario */
+/** Dossiers de la Gazette proposés en fin de page, dans cet ordre */
+const READING_IDS = ['krachs', 'avant-de-trader', 'pourquoi-traders-perdent'];
+
 const SCENARIO_VISUALS: Record<ScenarioId, { image: string; enamel: Enamel; focus?: string }> = {
   libre: { image: '/landing/dragon.webp', enamel: 'green', focus: 'center 35%' },
   'ruee-bancaire': { image: '/landing/chateau-cartes.webp', enamel: 'red', focus: 'center 25%' },
@@ -117,6 +122,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { ui, site, f, fmt, href } = getI18n(locale);
   const t = site.about;
   const { assetTypes } = getServerMessages(locale);
+  const readings = READING_IDS.flatMap((id) => listArticles(locale, 'article').filter((article) => article.id === id));
   const currencyNames = new Intl.DisplayNames([INTL_LOCALE[locale]], { type: 'currency' });
 
   const [catalog, coverage] = await Promise.all([loadCatalog(), loadCoverage('About')]);
@@ -276,6 +282,11 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             {t.scenariosCta}
           </Link>
         </div>
+        <p className="mt-5 text-center">
+          <Link href={href(articlePath('krachs', locale))} className="text-paper-dim underline decoration-brass/60 underline-offset-4 transition-colors hover:text-paper hover:decoration-brass">
+            {site.home.landing.crises.article}
+          </Link>
+        </p>
       </section>
 
       {/* En groupe */}
@@ -349,6 +360,27 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </ul>
         </div>
       </section>
+
+      {/* Pour aller plus loin : dossiers de la Gazette */}
+      {readings.length > 0 && (
+        <section aria-labelledby="about-read" className="container mx-auto px-4 pt-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="label text-brass">{t.readEyebrow}</p>
+              <h2 id="about-read" className="mt-2 font-display text-4xl font-semibold text-paper md:text-5xl">{t.readTitle}</h2>
+              <p className="mt-3 max-w-3xl text-lg text-paper-dim">{t.readIntro}</p>
+            </div>
+            <Link href={href('/mag')} className="font-label text-sm font-semibold uppercase tracking-label text-brass transition-colors hover:text-brass-bright">
+              {t.readMore} →
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {readings.map((article) => (
+              <ArticleCard key={article.id} article={article} locale={locale} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Appel : trois étapes, puis s'inscrire */}
       <section className="container mx-auto px-4 py-20">

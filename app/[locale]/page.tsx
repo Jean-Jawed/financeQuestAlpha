@@ -33,7 +33,7 @@ import { getTickerData, type TickerData } from '@/lib/market/ticker';
 import { coverageParams, coverageYears, faqWithCoverage, loadCoverage } from '@/lib/market/coverage-display';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { LOCALES } from '@/lib/i18n/config';
-import { listArticles } from '@/content/mag';
+import { articlePath, listArticles } from '@/content/mag';
 import { absoluteUrl, pageMetadata } from '@/lib/seo';
 
 // Bande de cotations recalculée au plus toutes les heures
@@ -241,6 +241,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           href={href('/signup')}
           formatDate={(date) => f.date(date)}
           more={{ label: landing.crises.more, href: `${href('/about')}#scenarios` }}
+          article={{ label: landing.crises.article, href: href(articlePath('krachs', locale)) }}
         />
 
         {/* En groupe */}

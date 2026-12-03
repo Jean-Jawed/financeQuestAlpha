@@ -29,12 +29,14 @@ interface CrisisCardsProps {
   formatDate: (date: string) => string;
   /** Lien vers tous les scénarios (page Le jeu) */
   more?: { label: string; href: string };
+  /** Lien vers le dossier de la Gazette sur les krachs */
+  article?: { label: string; href: string };
 }
 
 /** Couleur du liseré de date, en alternance */
 const ACCENTS = ['bg-[#C2482E]', 'bg-[#2F63A8]', 'bg-[#D18A1F]', 'bg-[#2B8A5C]', 'bg-[#7A55D6]', 'bg-[#1F8C8C]'];
 
-export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDate, more }: CrisisCardsProps) {
+export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDate, more, article }: CrisisCardsProps) {
   if (cards.length === 0) return null;
   return (
     <section className="container mx-auto px-4 py-20" aria-labelledby="crises-title">
@@ -86,6 +88,13 @@ export function CrisisCards({ eyebrow, title, intro, cards, cta, href, formatDat
             {more.label} →
           </Link>
         </div>
+      )}
+      {article && (
+        <p className="mt-5 text-center">
+          <Link href={article.href} className="text-paper-dim underline decoration-brass/60 underline-offset-4 transition-colors hover:text-paper hover:decoration-brass">
+            {article.label}
+          </Link>
+        </p>
       )}
     </section>
   );

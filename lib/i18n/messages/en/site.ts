@@ -113,6 +113,7 @@ export const site: SiteMessages = {
         intro: 'A game can start the day before a famous crash. Alone or in a group, can you keep a cool head?',
         cta: 'Relive this crisis',
         more: 'See the game’s six scenarios',
+        article: 'The great crashes in history, told by the Gazette',
         cards: {
           'chine-2015': { title: 'The China crash', text: 'August 2015: the yuan is devalued, Shanghai loses 8.5% in one session and drags the world down.' },
           'brexit-2016': { title: 'Brexit', text: 'June 2016: the UK votes to leave the EU, the pound falls to its lowest since 1985.' },
@@ -197,6 +198,10 @@ export const site: SiteMessages = {
     ctaSecondary: 'I already have an account',
     ctaNote: 'Free · No credit card · Play money',
     scenariosCta: 'Pick my scenario and play',
+    readEyebrow: 'The Gazette',
+    readTitle: 'Further reading',
+    readIntro: 'Three in-depth pieces to understand what the game puts you through.',
+    readMore: 'All articles',
     finalSteps: [
       { title: 'Create your account', text: 'An email address and a password: thirty seconds.' },
       { title: 'Open a game', text: 'A starting date, a currency, a scenario.' },

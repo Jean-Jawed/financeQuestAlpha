@@ -10,14 +10,17 @@ import { getSiteMessages } from '@/lib/i18n/messages';
 
 /**
  * Adresse publique du site, sans barre finale
- * NEXT_PUBLIC_SITE_URL (domaine définitif), sinon le domaine de production Vercel
+ * NEXT_PUBLIC_SITE_URL si elle est définie, sinon pastfolio.fr sur Vercel
+ * (production et prévisualisations : les adresses canoniques désignent toujours
+ * le site public ; l'ancienne adresse vercel.app y redirige, voir vercel.json)
  */
+export const SITE_DOMAIN = 'pastfolio.fr';
+
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/$/, '');
 
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercel) return `https://${vercel}`;
+  if (process.env.VERCEL) return `https://${SITE_DOMAIN}`;
 
   return 'http://localhost:3000';
 }

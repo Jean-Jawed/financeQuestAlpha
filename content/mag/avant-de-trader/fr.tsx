@@ -4,7 +4,7 @@
 
 import { ArchiveFigure } from '@/components/mag/figures';
 import { DiversificationDiagram, FeesDiagram, LossRecoveryDiagram, ShortPayoffDiagram, SpreadDiagram } from '@/components/mag/diagrams';
-import { Definition, Em, H2, InlineCta, KeyFigure, List, P } from '@/components/mag/prose';
+import { Definition, Em, H2, InlineCta, KeyFigure, List, MagLink, P } from '@/components/mag/prose';
 import { getSiteMessages } from '@/lib/i18n/messages';
 import { localizePath } from '@/lib/i18n/paths';
 import type { TocEntry } from '../index';
@@ -128,7 +128,11 @@ export default function Article() {
       <DiversificationDiagram locale="fr" />
 
       <KeyFigure value="5 à 10 %">
-        Une règle de prudence répandue : ne jamais engager plus de 5 à 10 % de son capital sur une seule position.
+        Une règle de prudence répandue : ne jamais engager plus de 5 à 10 % de{' '}
+        <MagLink id="combien-pour-commencer" locale="fr">
+          son capital
+        </MagLink>{' '}
+        sur une seule position.
       </KeyFigure>
 
       <InlineCta href={SIGNUP} label={mag.ctaInlineLabel} button={mag.ctaInlineButton}>
@@ -197,7 +201,11 @@ export default function Article() {
         Le levier ne change pas la qualité d’une décision ; il change seulement la vitesse à laquelle on gagne ou
         on perd. Pour un débutant, il transforme des erreurs ordinaires en pertes irréversibles. Les régulateurs
         européens obligent d’ailleurs les courtiers en CFD, des produits à fort levier, à afficher la part de
-        comptes de particuliers qui perdent de l’argent : elle dépasse souvent 70 %.
+        comptes de particuliers qui{' '}
+        <MagLink id="pourquoi-traders-perdent" locale="fr">
+          perdent de l’argent
+        </MagLink>{' '}
+        : elle dépasse souvent 70 %.
       </P>
 
       <H2 id="biais">Vos pires ennemis : vos propres biais</H2>

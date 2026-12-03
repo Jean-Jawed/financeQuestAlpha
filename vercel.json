@@ -1,5 +1,13 @@
 {
   "regions": ["arn1"],
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "finance-quest-alpha.vercel.app" }],
+      "destination": "https://pastfolio.fr/:path",
+      "permanent": true
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/cleanup-games",
