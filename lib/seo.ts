@@ -16,6 +16,13 @@ import { getSiteMessages } from '@/lib/i18n/messages';
  */
 export const SITE_DOMAIN = 'pastfolio.fr';
 
+/**
+ * Version de l'image de partage du site, dans son adresse : WhatsApp, LinkedIn
+ * et les autres gardent une image en cache par adresse. À changer quand
+ * app/[locale]/opengraph-image.tsx change d'aspect.
+ */
+const SHARE_IMAGE_VERSION = '2026-12';
+
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/$/, '');
@@ -84,6 +91,13 @@ export function pageMetadata({
   const localPath = typeof path === 'string' ? path : path[locale];
   const canonical = absoluteUrl(localizePath(locale, localPath));
   const resolvedDescription = description ?? site.seo.defaultDescription;
+  // L'openGraph d'une page remplace celui du segment parent, image comprise :
+  // sans cette ligne, seules l'accueil et les articles (qui ont leur propre
+  // opengraph-image) auraient une image de partage
+  const shareImage =
+    type === 'article'
+      ? undefined
+      : [{ url: absoluteUrl(`/${locale}/opengraph-image?v=${SHARE_IMAGE_VERSION}`), width: 1200, height: 630, type: 'image/jpeg', alt: site.seo.siteName }];
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -101,11 +115,13 @@ export function pageMetadata({
       locale: OG_LOCALE[locale],
       alternateLocale: LOCALES.filter((other) => other !== locale).map((other) => OG_LOCALE[other]),
       ...(type === 'article' ? { publishedTime, modifiedTime } : {}),
+      ...(shareImage && { images: shareImage }),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description: resolvedDescription,
+      ...(shareImage && { images: shareImage }),
     },
     robots: noindex ? { index: false, follow: false } : { index: true, follow: true },
   };

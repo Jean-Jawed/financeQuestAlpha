@@ -44,7 +44,18 @@ export const ENAMELS = {
 
 export type Enamel = keyof typeof ENAMELS;
 
-const PATHS: Record<PictoName, React.ReactNode> = {
+/** Les mêmes couleurs en hexadécimal (images de partage, hors Tailwind) */
+export const ENAMEL_HEX: Record<Enamel, string> = {
+  green: '#2B8A5C',
+  red: '#C2482E',
+  blue: '#2F63A8',
+  amber: '#D18A1F',
+  violet: '#7A55D6',
+  teal: '#1F8C8C',
+};
+
+/** Tracés des pictos (viewBox 32, trait 2) : aussi utilisés par les images de partage */
+export const PICTO_PATHS: Record<PictoName, React.ReactNode> = {
   calendar: (
     <>
       <rect x="5" y="7" width="22" height="20" rx="2.5" />
@@ -222,7 +233,7 @@ export function Picto({ name, enamel, size = 'h-14 w-14', className }: PictoProp
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {PATHS[name]}
+        {PICTO_PATHS[name]}
       </svg>
     </span>
   );
