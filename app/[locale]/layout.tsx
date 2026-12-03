@@ -67,7 +67,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // Application installée : icône et barre d'état sur iPhone et iPad
     appleWebApp: { capable: true, title: site.seo.siteName, statusBarStyle: 'black' },
     icons: {
-      icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+      // Moteurs de recherche : PNG en multiples de 48 px et /favicon.ico en secours
+      icon: [
+        { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+        { url: '/icons/icon-48.png', sizes: '48x48', type: 'image/png' },
+        { url: '/icons/icon-96.png', sizes: '96x96', type: 'image/png' },
+        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/icon.svg', type: 'image/svg+xml' },
+      ],
       apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
     },
     creator: 'Virgule Studio',
