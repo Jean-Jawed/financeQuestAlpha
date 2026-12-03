@@ -5,11 +5,14 @@
  * - Safari (iPhone, iPad, Mac) : pas d'invite ; on montre la marche à suivre
  * - Firefox sur ordinateur : pas d'installation possible, les incitations restent cachées
  * Le service worker est enregistré au même endroit, une seule fois.
+ * Mesure (websites-monitoring) : installations, ouvertures depuis l'icône et
+ * clics « Installer », par plateforme (ios, android, desktop).
  */
 
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { monitor } from '@/lib/monitoring';
 
 /** Comment l'installation se fait sur cet appareil */
 export type InstallMode =
@@ -48,11 +51,63 @@ function isStandalone(): boolean {
   );
 }
 
+// ==========================================
+// MESURE
+// ==========================================
+
+function platform(): 'ios' | 'android' | 'desktop' {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/.test(ua) ? 'android' : 'desktop';
+}
+
+const FIRST_LAUNCH_KEY = 'pastfolio-pwa-premier-lancement';
+const SESSION_LAUNCH_KEY = 'pastfolio-pwa-lancement';
+
+function readStore(store: () => Storage, key: string): string | null {
+  try {
+    return store().getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStore(store: () => Storage, key: string) {
+  try {
+    store().setItem(key, '1');
+  } catch {
+    // Stockage indisponible : l'événement pourra être recompté
+  }
+}
+
+/**
+ * Ouvertures depuis l'icône (app installée) : une par session, et la toute
+ * première une seule fois par appareil. Sur iPhone, c'est le seul moyen de compter
+ * les installations : Safari ne signale pas l'ajout à l'écran d'accueil.
+ */
+function trackLaunch() {
+  if (!isStandalone() || readStore(() => window.sessionStorage, SESSION_LAUNCH_KEY)) return;
+  writeStore(() => window.sessionStorage, SESSION_LAUNCH_KEY);
+  monitor('pwa_lancement', platform());
+
+  if (readStore(() => window.localStorage, FIRST_LAUNCH_KEY)) return;
+  monitor('pwa_premier_lancement', platform()).then((sent) => {
+    // Échec ou script absent : on réessaiera à la prochaine ouverture
+    if (sent !== false && sent !== null) writeStore(() => window.localStorage, FIRST_LAUNCH_KEY);
+  });
+}
+
+/** Clic sur un bouton « Installer » (invite du navigateur ou marche à suivre Safari) */
+export function trackInstallClick() {
+  monitor('pwa_cta_click', platform());
+}
+
 /** Écoute l'invite d'installation et enregistre le service worker (une fois) */
 export function startPwa() {
   if (started || typeof window === 'undefined') return;
   started = true;
   installed = isStandalone();
+  trackLaunch();
 
   window.addEventListener('beforeinstallprompt', (event) => {
     // On garde l'invite pour nos propres boutons, au bon moment
@@ -63,6 +118,7 @@ export function startPwa() {
   window.addEventListener('appinstalled', () => {
     installed = true;
     deferred = null;
+    monitor('pwa_installed', platform());
     notify();
   });
 
@@ -95,8 +151,10 @@ export async function promptInstall(): Promise<boolean> {
   if (!deferred) return false;
   const event = deferred;
   deferred = null;
+  trackInstallClick();
   await event.prompt();
   const { outcome } = await event.userChoice;
+  monitor('pwa_prompt_result', outcome);
   if (outcome === 'accepted') installed = true;
   notify();
   return outcome === 'accepted';

@@ -12,6 +12,8 @@ import { localizePath } from '@/lib/i18n/paths';
 import { JsonLd } from '@/components/seo/json-ld';
 import { PwaStarter } from '@/components/pwa/install';
 import { Analytics } from '@vercel/analytics/next';
+import { MonitoringPageviews } from '@/components/monitoring/pageviews';
+import { MONITORING_SCRIPT } from '@/lib/monitoring';
 import { wikidataThings } from '@/lib/wikidata';
 import { absoluteUrl, getSiteUrl, pageMetadata } from '@/lib/seo';
 import '../globals.css';
@@ -131,6 +133,13 @@ export default async function LocaleLayout({
         </I18nProvider>
         {/* Vercel Analytics : pages vues, actif seulement une fois déployé sur Vercel */}
         <Analytics />
+        {/* websites-monitoring (tableau de bord de Virgule Studio) : production seulement */}
+        {process.env.VERCEL_ENV === 'production' && (
+          <>
+            <script async src={MONITORING_SCRIPT} />
+            <MonitoringPageviews />
+          </>
+        )}
       </body>
     </html>
   );

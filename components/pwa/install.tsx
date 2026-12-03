@@ -15,7 +15,7 @@ import { EnamelButton } from '@/components/machine/instruments';
 import { Modal } from '@/components/ui/modal';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/lib/i18n/client';
-import { promptInstall, startPwa, useInstallDismissal, useInstallMode, type InstallMode } from '@/lib/pwa/install';
+import { promptInstall, startPwa, trackInstallClick, useInstallDismissal, useInstallMode, type InstallMode } from '@/lib/pwa/install';
 import { cn } from '@/lib/utils/cn';
 
 // Au chargement du module : l'invite peut arriver avant le montage des composants
@@ -43,6 +43,7 @@ function useInstallAction(mode: InstallMode) {
     if (mode === 'prompt') {
       if (await promptInstall()) toast.success(m.pwa.installed);
     } else {
+      trackInstallClick();
       setGuideOpen(true);
     }
   }

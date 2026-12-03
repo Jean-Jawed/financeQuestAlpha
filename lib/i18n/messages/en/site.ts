@@ -244,7 +244,7 @@ export const site: SiteMessages = {
   privacy: {
     eyebrow: 'Privacy',
     title: 'Your data, plainly',
-    updated: 'Last updated: 31 October 2026',
+    updated: 'Last updated: 3 December 2026',
     intro:
       'PastFolio is a free game with no advertising. We only collect what the game needs, we sell nothing and share nothing for commercial purposes.',
     sections: [
@@ -255,6 +255,7 @@ export const site: SiteMessages = {
           'Your profile, if you choose to fill it in: avatar, personal motto, country, stock market experience, preferred game currency and language.',
           'Your play: games, orders, achievements, group games and messages sent in groups.',
           'The bare technical minimum: session cookies (staying logged in) and a language cookie, a sound preference stored in your browser, and your IP address processed briefly to limit abuse.',
+          'Anonymous, cookie-free audience measurement: pages viewed, referring page and browser type, plus installs and launches of the app. Your IP address is not kept.',
         ],
       },
       {
@@ -279,6 +280,7 @@ export const site: SiteMessages = {
         items: [
           'Database and authentication: Supabase, hosted in the European Union.',
           'Website hosting: Vercel.',
+          'Audience measurement: Vercel Analytics and Virgule Studio’s own tracking tool (Google Firebase database).',
           'Avatars: Supabase file storage.',
         ],
       },

@@ -243,7 +243,7 @@ export const site = {
   privacy: {
     eyebrow: 'Confidentialité',
     title: 'Vos données, en clair',
-    updated: 'Mise à jour : 31 octobre 2026',
+    updated: 'Mise à jour : 3 décembre 2026',
     intro:
       'PastFolio est un jeu gratuit, sans publicité. Nous ne collectons que ce qui sert au jeu, nous ne vendons rien et ne partageons rien à des fins commerciales.',
     sections: [
@@ -254,6 +254,7 @@ export const site = {
           'Votre profil, si vous choisissez de le remplir : avatar, devise personnelle, pays, expérience de la Bourse, devise de jeu et langue préférées.',
           'Votre jeu : parties, ordres, succès, parties de groupe et messages envoyés dans les groupes.',
           'Le strict nécessaire technique : cookies de session (rester connecté) et de langue, préférence de son enregistrée dans votre navigateur, adresse IP traitée un court instant pour limiter les abus.',
+          'Une mesure d’audience anonyme, sans cookie : pages vues, page d’origine et type de navigateur, ainsi que les installations et ouvertures de l’application. Votre adresse IP n’est pas conservée.',
         ],
       },
       {
@@ -278,6 +279,7 @@ export const site = {
         items: [
           'Base de données et authentification : Supabase, hébergée dans l’Union européenne.',
           'Hébergement du site : Vercel.',
+          'Mesure d’audience : Vercel Analytics et l’outil de suivi de Virgule Studio (base Google Firebase).',
           'Avatars : stockage de fichiers Supabase.',
         ],
       },

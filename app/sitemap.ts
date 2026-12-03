@@ -37,7 +37,7 @@ const PUBLIC_PAGES: PublicPage[] = [
   { path: '/faq', priority: 0.6, changeFrequency: 'monthly', updated: '2026-12-01', showsCoverage: true },
   { path: '/signup', priority: 0.5, changeFrequency: 'yearly', updated: '2026-11-01' },
   { path: '/leaderboard', priority: 0.4, changeFrequency: 'daily' },
-  { path: '/privacy', priority: 0.1, changeFrequency: 'yearly', updated: '2026-11-01' },
+  { path: '/privacy', priority: 0.1, changeFrequency: 'yearly', updated: '2026-12-03' },
 ];
 
 /** Dossiers de fond : les portes d'entrée depuis les moteurs ; fiches : définitions courtes */
