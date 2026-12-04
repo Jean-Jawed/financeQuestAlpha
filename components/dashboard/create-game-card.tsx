@@ -78,7 +78,8 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
     setIsModalOpen(true);
     const url = new URL(window.location.href);
     url.searchParams.delete('crise');
-    window.history.replaceState(window.history.state, '', url);
+    // État null : Next synchronise son routeur, sinon router.refresh() remettrait ?crise=
+    window.history.replaceState(null, '', url);
   }, [initialCrisis, minDate, maxDate]);
 
   async function handleCreateGame() {
