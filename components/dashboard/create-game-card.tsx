@@ -56,7 +56,7 @@ interface CreateGameCardProps {
 export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, defaultCurrency, initialCrisis }: CreateGameCardProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { m, f, fmt, locale } = useI18n();
+  const { m, f, fmt, locale, href } = useI18n();
   const t = m.dashboard.create;
   // Nom des devises dans la langue du joueur (« dollar des États-Unis », « US Dollar »)
   const currencyNames = new Intl.DisplayNames([INTL_LOCALE[locale]], { type: 'currency' });
@@ -110,8 +110,8 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
       playSound('opening');
       toast.success(data.message || t.success);
       showXp(data.data?.xp);
-      setIsModalOpen(false);
-      router.refresh(); // Recharger la page pour afficher la nouvelle partie
+      // Directement sur l’écran de la nouvelle partie (comme une partie de groupe)
+      router.push(href(`/game/${data.data.game.id}`));
     } catch (error) {
       toast.error(m.common.networkError);
       setLoading(false);
