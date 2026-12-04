@@ -62,6 +62,28 @@ export function createFormatters(locale: Locale) {
     dateShort: (date: string) => formatDateShort(date, intl),
     /** 1,2 M (fr) · 1.2M (en) : volumes */
     compact: (value: number) => value.toLocaleString(intl, { notation: 'compact', maximumFractionDigits: 1 }),
+    /**
+     * Temps écoulé : « il y a 5 minutes », « hier » (fr) · "5 minutes ago", "yesterday" (en).
+     * `now` est fourni par l'appelant (heure du serveur) : même texte au rendu serveur et client
+     */
+    ago: (date: Date | string, now: Date | string) => {
+      const seconds = (new Date(date).getTime() - new Date(now).getTime()) / 1000;
+      const rtf = new Intl.RelativeTimeFormat(intl, { numeric: 'auto' });
+      // [unité, durée, seuil] : passer à l'unité suivante un peu avant son terme
+      // (20 heures → « hier », 6 jours → « la semaine dernière »…)
+      const steps: [Intl.RelativeTimeFormatUnit, number, number][] = [
+        ['minute', 60, 60],
+        ['hour', 3600, 3000],
+        ['day', 86400, 72000],
+        ['week', 604800, 518400],
+        ['month', 2629800, 2419200],
+        ['year', 31557600, 29030400],
+      ];
+      if (Math.abs(seconds) < 60) return rtf.format(0, 'second'); // « maintenant » · "now"
+      let unit = steps[0];
+      for (const step of steps) if (Math.abs(seconds) >= step[2]) unit = step;
+      return rtf.format(Math.round(seconds / unit[1]), unit[0]);
+    },
     /** Quantité d'actifs : jusqu'à 8 décimales pour les cryptos */
     quantity: (value: number) =>
       value.toLocaleString(intl, { maximumFractionDigits: value < 1 ? 8 : 4 }),

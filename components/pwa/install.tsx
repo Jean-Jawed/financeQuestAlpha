@@ -10,7 +10,6 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { Frame } from '@/components/machine/frame';
 import { EnamelButton } from '@/components/machine/instruments';
 import { Modal } from '@/components/ui/modal';
 import { useToast } from '@/hooks/use-toast';
@@ -177,7 +176,7 @@ export function InstallCard() {
 
   return (
     <>
-      <Frame as="aside" className="relative flex flex-col items-center gap-5 overflow-hidden p-5 text-center sm:flex-row sm:p-6 sm:text-left">
+      <aside className="ledger flex flex-col items-center gap-5 overflow-hidden p-5 text-center sm:flex-row sm:p-6 sm:text-left">
         <PocketPhone className="h-24 w-auto shrink-0 drop-shadow-[0_6px_8px_rgba(0,0,0,0.6)] motion-safe:animate-rise" />
         <div className="min-w-0 flex-1">
           <p className="label text-brass-bright">{t.eyebrow}</p>
@@ -196,7 +195,7 @@ export function InstallCard() {
             {t.later}
           </button>
         </div>
-      </Frame>
+      </aside>
       {guide}
     </>
   );

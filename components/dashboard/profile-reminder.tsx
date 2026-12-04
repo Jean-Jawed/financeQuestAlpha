@@ -39,7 +39,7 @@ export function ProfileReminder({ name, avatarId }: { name: string; avatarId: st
   }
 
   return (
-    <aside className="wood flex flex-col gap-4 rounded-xl border-2 border-brass-deep p-5 sm:flex-row sm:items-center">
+    <aside className="ledger flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
       <PlayerAvatar avatarId={avatarId} name={name} size={48} />
       <div className="flex-1">
         <p className="font-display text-lg font-semibold text-paper">{t.title}</p>

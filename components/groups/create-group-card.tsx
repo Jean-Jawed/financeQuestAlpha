@@ -7,7 +7,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Frame } from '@/components/machine/frame';
 import { EnamelButton } from '@/components/machine/instruments';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -123,20 +122,25 @@ export function CreateGroupCard({ minDate, maxDate, dataEnd, defaultCurrency }: 
 
   return (
     <>
-      <Frame variant="mirror" outerClassName="group h-full" className="flex min-h-[220px] flex-col items-center justify-center p-6 text-center">
-        <Image
-          src="/gravures/corbeille.webp"
-          alt=""
-          width={160}
-          height={84}
-          className="engraving h-16 w-auto rounded-sm object-contain opacity-75 transition-opacity group-hover:opacity-100"
-        />
-        <h3 className="mt-3 font-display text-xl font-semibold text-paper">{t.cardTitle}</h3>
-        <p className="mt-2 max-w-xs text-sm text-paper-dim">{t.cardText}</p>
-        <EnamelButton tone="brass" className="enamel-stretched mt-4 after:absolute after:inset-0 after:content-['']" onClick={() => setOpen(true)}>
-          {t.cta}
-        </EnamelButton>
-      </Frame>
+      {/* Toute la carte ouvre le formulaire (lien étiré sur le bouton) */}
+      <div className="ledger group flex h-full flex-col overflow-hidden sm:flex-row">
+        <div className="relative h-36 shrink-0 overflow-hidden sm:h-auto sm:w-2/5">
+          <Image
+            src="/landing/course.webp"
+            alt=""
+            fill
+            sizes="(min-width: 768px) 20vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
+        <div className="flex flex-1 flex-col items-start justify-center p-6">
+          <h3 className="font-display text-xl font-semibold text-paper">{t.cardTitle}</h3>
+          <p className="mt-2 text-sm text-paper-dim">{t.cardText}</p>
+          <EnamelButton tone="brass" className="enamel-stretched mt-4 after:absolute after:inset-0 after:content-['']" onClick={() => setOpen(true)}>
+            {t.cta}
+          </EnamelButton>
+        </div>
+      </div>
 
       <Modal isOpen={open} onClose={() => !loading && setOpen(false)} title={t.title} size="lg">
         <div className="space-y-7">

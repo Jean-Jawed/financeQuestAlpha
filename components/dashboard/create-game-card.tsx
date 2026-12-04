@@ -1,16 +1,13 @@
 /**
  * PASTFOLIO - COMPONENT: CreateGameCard
- * Card pour créer une nouvelle partie avec modal
+ * Emplacement libre du registre des parties, qui ouvre le formulaire de nouvelle partie
  */
 
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Frame } from '@/components/machine/frame';
-import { EnamelButton } from '@/components/machine/instruments';
 import { showXp } from '@/components/xp/xp-feedback';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Modal, ModalFooter } from '@/components/ui/modal';
 import { Input } from '@/components/ui/input';
@@ -58,6 +55,7 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
   const { toast } = useToast();
   const { m, f, fmt, locale, href } = useI18n();
   const t = m.dashboard.create;
+  const s = m.dashboard.slots;
   // Nom des devises dans la langue du joueur (« dollar des États-Unis », « US Dollar »)
   const currencyNames = new Intl.DisplayNames([INTL_LOCALE[locale]], { type: 'currency' });
 
@@ -120,22 +118,28 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
 
   return (
     <>
-      {/* Cadre miroir ; le bouton émaillé couvre toute la carte (lien étiré) */}
-      <Frame variant="mirror" outerClassName="group h-full" className="flex min-h-[300px] flex-col items-center justify-center p-7 text-center">
-        <Image
-          src="/gravures/sablier.webp"
-          alt=""
-          width={140}
-          height={140}
-          className="engraving h-24 w-24 object-contain opacity-75 transition-opacity group-hover:opacity-100"
-        />
-        <p className="label mt-3 text-brass-bright">{isFirst ? t.firstTitle : t.blankTitle}</p>
-        <h3 className="mt-1 font-display text-2xl font-semibold text-paper">{t.title}</h3>
-        <p className="mt-2 max-w-xs text-sm text-paper-dim">{t.cardText}</p>
-        <EnamelButton tone="brass" className="enamel-stretched mt-5 after:absolute after:inset-0 after:content-['']" onClick={() => setIsModalOpen(true)}>
+      {/* Emplacement libre du registre : toute la ligne ouvre le formulaire */}
+      <button
+        type="button"
+        onClick={() => setIsModalOpen(true)}
+        className="group flex w-full items-center gap-4 px-3 py-3 text-left transition-colors hover:bg-brass/[0.07] focus-visible:bg-brass/[0.07] focus-visible:outline-none sm:px-5"
+      >
+        <span
+          aria-hidden="true"
+          className="flex h-14 w-20 shrink-0 items-center justify-center rounded border border-dashed border-brass/50 font-display text-3xl text-brass transition-colors group-hover:border-brass-bright group-hover:text-brass-bright sm:h-16 sm:w-24"
+        >
+          +
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg font-semibold text-paper group-hover:text-brass-bright">
+            {isFirst ? s.firstSlot : s.freeSlot}
+          </span>
+          <span className="label block text-[10px]">{s.freeSlotText}</span>
+        </span>
+        <span className="enamel enamel-brass hidden min-h-[40px] items-center px-5 font-label text-xs font-semibold uppercase tracking-[0.12em] sm:inline-flex">
           {t.cta}
-        </EnamelButton>
-      </Frame>
+        </span>
+      </button>
 
       {/* Modal */}
       <Modal

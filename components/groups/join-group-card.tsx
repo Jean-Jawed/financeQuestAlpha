@@ -6,7 +6,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Frame } from '@/components/machine/frame';
 import { EnamelButton } from '@/components/machine/instruments';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/lib/i18n/client';
@@ -21,7 +20,7 @@ export function JoinGroupCard() {
   const valid = INVITE_CODE_PATTERN.test(normalized);
 
   return (
-    <Frame outerClassName="h-full" className="flex min-h-[220px] flex-col justify-center p-6">
+    <div className="ledger flex h-full min-h-[220px] flex-col justify-center p-6">
     <form
       className="flex flex-col justify-center"
       onSubmit={(event) => {
@@ -46,6 +45,6 @@ export function JoinGroupCard() {
         </EnamelButton>
       </div>
     </form>
-    </Frame>
+    </div>
   );
 }

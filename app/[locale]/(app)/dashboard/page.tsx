@@ -6,14 +6,14 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSessionState } from '@/lib/auth/session';
-import { WelcomeCard } from '@/components/dashboard/welcome-card';
-import { Plate } from '@/components/machine/frame';
+import Image from 'next/image';
+import { PlayerStrip } from '@/components/dashboard/player-strip';
+import { SaveSlots, type SlotGroup } from '@/components/dashboard/save-slots';
 import { CreateGameCard } from '@/components/dashboard/create-game-card';
 import { CRISIS_PRESETS } from '@/lib/game/groups';
 import { CreateGroupCard } from '@/components/groups/create-group-card';
 import { JoinGroupCard } from '@/components/groups/join-group-card';
 import { groupsByGame } from '@/lib/game/group-server';
-import { GameCard } from '@/components/dashboard/game-card';
 import { db } from '@/lib/db';
 import { games as gamesTable } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -128,88 +128,81 @@ export default async function DashboardPage({
   }
 
   const activeGames = games.filter((g) => g.status === 'active').length;
-  const endedGames = games.filter((g) => g.status === 'completed');
   const bestReturn = games.length > 0 ? Math.max(...games.map((g) => g.returnPercentage)) : null;
+  // Groupe de chaque partie de groupe (objet simple pour le composant client)
+  const slotGroups: Record<string, SlotGroup> = Object.fromEntries(
+    [...groupOf].map(([gameId, group]) => [gameId, { name: group.name, mode: group.mode, tempo: group.tempo }])
+  );
 
   return (
-    <div className="container mx-auto px-4 py-10">
-      <div className="space-y-14">
-        <WelcomeCard
-          name={user.name}
-          avatarId={user.avatarId}
-          xpTotal={user.xpTotal}
-          motto={profile?.motto ?? null}
-          gamesPlayed={gamesPlayed}
-          achievementsUnlocked={achievementsTotal}
-          bestReturn={bestReturn}
-        />
+    // isolate : contexte d'empilement propre, le fond (-z-10) passe devant celui du body
+    <div className="relative isolate">
+      {/* Fond : la corbeille vers 1900 (illustration générée), floutée et assombrie,
+          pour qu'on sache d'un coup d'œil qu'on n'est pas dans une partie */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <Image src="/dashboard/fond-bourse.webp" alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/55 to-ink/90" />
+      </div>
 
-        {!user.onboardingDone && <ProfileReminder name={user.name} avatarId={user.avatarId} />}
+      <div className="container mx-auto px-4 py-8 sm:py-10">
+        <div className="space-y-10">
+          <PlayerStrip
+            name={user.name}
+            avatarId={user.avatarId}
+            xpTotal={user.xpTotal}
+            motto={profile?.motto ?? null}
+            gamesPlayed={gamesPlayed}
+            achievementsUnlocked={achievementsTotal}
+            bestReturn={bestReturn}
+          />
 
-        <InstallCard />
+          {!user.onboardingDone && <ProfileReminder name={user.name} avatarId={user.avatarId} />}
 
-        <section aria-labelledby="games-title">
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-            <Plate as="h2" className="font-display text-base normal-case tracking-normal">
-              <span id="games-title">{ui.dashboard.myGames}</span>
-            </Plate>
-            <p className="label">{fmt(ui.dashboard.activeGames, { active: activeGames, max: MAX_ACTIVE_GAMES })}</p>
-          </div>
+          <InstallCard />
 
           {/* Arrivée par « Revivre cette crise » alors que le plafond de parties est atteint */}
           {initialCrisis && activeGames >= MAX_ACTIVE_GAMES && (
-            <p role="status" className="mb-7 rounded border border-brass/40 bg-brass/10 px-4 py-3 text-paper">
+            <p role="status" className="ledger px-4 py-3 text-paper">
               {fmt(ui.dashboard.crisisLimit, { crisis: ui.groups.crises[initialCrisis], max: MAX_ACTIVE_GAMES })}
             </p>
           )}
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {games
-              .filter((game) => game.status !== 'completed')
-              .map((game) => (
-                <GameCard key={game.id} game={game} group={groupOf.get(game.id)} />
-              ))}
-            {activeGames < MAX_ACTIVE_GAMES && (
-              <CreateGameCard
-                minDate={coverage.start}
-                maxDate={lastStartDate}
-                dataEnd={coverage.end}
-                isFirst={gamesPlayed === 0}
-                defaultCurrency={preferredCurrency}
-                initialCrisis={initialCrisis}
-              />
-            )}
-          </div>
-        </section>
+          <SaveSlots
+            games={games}
+            groups={slotGroups}
+            maxActive={MAX_ACTIVE_GAMES}
+            dataEnd={coverage.end}
+            now={new Date().toISOString()}
+            newGameSlot={
+              activeGames < MAX_ACTIVE_GAMES ? (
+                <CreateGameCard
+                  minDate={coverage.start}
+                  maxDate={lastStartDate}
+                  dataEnd={coverage.end}
+                  isFirst={gamesPlayed === 0}
+                  defaultCurrency={preferredCurrency}
+                  initialCrisis={initialCrisis}
+                />
+              ) : undefined
+            }
+          />
 
-        {/* Parties de groupe : organiser, ou rejoindre avec un code */}
-        <section aria-labelledby="groups-title">
-          <div className="mb-7">
-            <Plate as="h2" className="font-display text-base normal-case tracking-normal">
-              <span id="groups-title">{ui.groups.sectionTitle}</span>
-            </Plate>
-            <p className="mt-3 text-paper-dim">{ui.groups.sectionIntro}</p>
-          </div>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {activeGames < MAX_ACTIVE_GAMES && <CreateGroupCard minDate={coverage.start} maxDate={lastStartDate} dataEnd={coverage.end} defaultCurrency={preferredCurrency} />}
-            <JoinGroupCard />
-          </div>
-        </section>
-
-        {endedGames.length > 0 && (
-          <section aria-labelledby="archive-title">
-            <div className="mb-7">
-              <Plate as="h2" className="font-display text-base normal-case tracking-normal">
-                <span id="archive-title">{ui.dashboard.archive}</span>
-              </Plate>
+          {/* Parties de groupe : organiser, ou rejoindre avec un code */}
+          <section aria-labelledby="groups-title">
+            <div className="mb-5">
+              <h2 id="groups-title" className="font-display text-2xl font-semibold text-paper">
+                {ui.groups.sectionTitle}
+              </h2>
+              <p className="mt-1 text-paper-dim">{ui.groups.sectionIntro}</p>
             </div>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-              {endedGames.map((game) => (
-                <GameCard key={game.id} game={game} group={groupOf.get(game.id)} />
-              ))}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {activeGames < MAX_ACTIVE_GAMES && (
+                <CreateGroupCard minDate={coverage.start} maxDate={lastStartDate} dataEnd={coverage.end} defaultCurrency={preferredCurrency} />
+              )}
+              <JoinGroupCard />
             </div>
           </section>
-        )}
+        </div>
       </div>
     </div>
   );
