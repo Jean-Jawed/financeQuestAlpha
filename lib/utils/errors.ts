@@ -201,7 +201,7 @@ export const ERROR_MESSAGES = {
   // Game
   GAME_NOT_FOUND: 'Partie non trouvée',
   GAME_NOT_ACTIVE: 'La partie n\'est pas active',
-  MAX_GAMES_REACHED: 'Limite de 10 parties actives atteinte',
+  MAX_GAMES_REACHED: 'Limite de 25 parties actives atteinte',
   INVALID_START_DATE: 'Date de départ invalide',
   FUTURE_DATE: 'La date ne peut pas être dans le futur',
 

@@ -22,7 +22,7 @@ export interface ValidationResult {
 }
 
 /** Parties en cours simultanées par joueur */
-export const MAX_ACTIVE_GAMES = 10;
+export const MAX_ACTIVE_GAMES = 25;
 
 // ==========================================
 // VALIDATION FUNCTIONS
