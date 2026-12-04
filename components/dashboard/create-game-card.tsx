@@ -76,11 +76,12 @@ export function CreateGameCard({ minDate, maxDate, dataEnd, isFirst = false, def
     if (!preset || preset.start < minDate || preset.start > maxDate) return;
     setStartDate(preset.start);
     setIsModalOpen(true);
+    // Par le routeur Next, pas history.replaceState : au premier rendu, cet effet
+    // passe avant que Next n'intercepte history, et router.refresh() remettrait ?crise=
     const url = new URL(window.location.href);
     url.searchParams.delete('crise');
-    // État null : Next synchronise son routeur, sinon router.refresh() remettrait ?crise=
-    window.history.replaceState(null, '', url);
-  }, [initialCrisis, minDate, maxDate]);
+    router.replace(url.pathname + url.search, { scroll: false });
+  }, [initialCrisis, minDate, maxDate, router]);
 
   async function handleCreateGame() {
     if (!period && !startDate) {
