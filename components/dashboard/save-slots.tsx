@@ -40,7 +40,29 @@ interface SaveSlotsProps {
   now: string;
   /** Emplacement libre (formulaire de nouvelle partie), absent si le plafond est atteint */
   newGameSlot?: ReactNode;
+  /** Emplacement libre des groupes (organiser une partie), absent si le plafond est atteint */
+  newGroupSlot?: ReactNode;
+  /** Ligne « rejoindre avec un code », toujours présente */
+  joinGroupSlot: ReactNode;
 }
+
+type Tone = 'brass' | 'xp';
+
+/** Noms complets : Tailwind ne garde que les classes écrites en entier */
+const TONE = {
+  brass: {
+    panel: 'ledger',
+    tabs: 'border-brass/20',
+    tabOn: 'border-brass/40 bg-brass/10 text-brass-bright',
+    rule: 'from-brass/70',
+  },
+  xp: {
+    panel: 'ledger ledger-xp',
+    tabs: 'border-xp/25',
+    tabOn: 'border-xp/50 bg-xp/15 text-xp-bright',
+    rule: 'from-xp/80',
+  },
+} as const;
 
 // ==========================================
 // HELPERS
@@ -89,16 +111,16 @@ function visualOf(game: GameWithStats): { visual: Visual; crisis?: CrisisPresetI
 // COMPONENT
 // ==========================================
 
-export function SaveSlots({ games, groups, maxActive, dataEnd, now, newGameSlot }: SaveSlotsProps) {
+export function SaveSlots({ games, groups, maxActive, dataEnd, now, newGameSlot, newGroupSlot, joinGroupSlot }: SaveSlotsProps) {
   const { m, fmt } = useI18n();
   const t = m.dashboard.slots;
-  const active = games.filter((g) => g.status !== 'completed');
-  const archived = games.filter((g) => g.status === 'completed');
-  const [tab, setTab] = useState<'active' | 'archive'>('active');
+  const isGroup = (g: GameWithStats) => Boolean(groups[g.id]);
+  const activeCount = games.filter((g) => g.status !== 'completed').length;
   // Parties triées par dernière activité (serveur) : la première est celle à reprendre
-  const latest = active[0];
-  const shown = tab === 'active' ? active : archived;
-  const free = maxActive - active.length;
+  const latest = games.find((g) => g.status !== 'completed');
+  // Le plafond est commun aux parties solo et de groupe
+  const free = maxActive - activeCount;
+  const footer = free > 0 ? fmt(t.freeSlots, { count: free, max: maxActive }) : t.full;
 
   return (
     <div className="space-y-12">
@@ -109,37 +131,110 @@ export function SaveSlots({ games, groups, maxActive, dataEnd, now, newGameSlot 
         </section>
       )}
 
-      <section aria-labelledby="slots-title">
-        <SectionTitle id="slots-title">{m.dashboard.myGames}</SectionTitle>
-        <div className="ledger overflow-hidden">
+      <SlotTable
+        id="slots-title"
+        title={m.dashboard.myGames}
+        tone="brass"
+        games={games.filter((g) => !isGroup(g))}
+        groups={groups}
+        dataEnd={dataEnd}
+        now={now}
+        footer={footer}
+        slots={newGameSlot}
+      />
 
-          {/* Onglets : en cours / archives */}
-          <div role="tablist" className="flex items-end gap-1 border-b border-brass/20 px-3 pt-3 sm:px-5">
-            {(
-              [
-                ['active', `${t.active} · ${active.length}/${maxActive}`],
-                ['archive', `${t.archive} · ${archived.length}`],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={cn(
-                  '-mb-px rounded-t-md border border-b-0 px-4 py-2.5 font-label text-xs font-semibold uppercase tracking-label transition-colors',
-                  tab === id
-                    ? 'border-brass/40 bg-brass/10 text-brass-bright'
-                    : 'border-transparent text-paper-dim hover:text-paper'
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+      <SlotTable
+        id="groups-title"
+        title={m.groups.sectionTitle}
+        intro={m.groups.sectionIntro}
+        tone="xp"
+        games={games.filter(isGroup)}
+        groups={groups}
+        dataEnd={dataEnd}
+        now={now}
+        footer={footer}
+        slots={
+          <>
+            {newGroupSlot}
+            {joinGroupSlot}
+          </>
+        }
+      />
+    </div>
+  );
+}
 
-          {/* En-têtes de colonnes (grand écran) */}
+// ==========================================
+// UN REGISTRE : ONGLETS, LIGNES, EMPLACEMENTS LIBRES
+// ==========================================
+
+function SlotTable({
+  id,
+  title,
+  intro,
+  tone,
+  games,
+  groups,
+  dataEnd,
+  now,
+  footer,
+  slots,
+}: {
+  id: string;
+  title: string;
+  intro?: string;
+  tone: Tone;
+  games: GameWithStats[];
+  groups: Record<string, SlotGroup>;
+  dataEnd: string;
+  now: string;
+  /** Pied de l'onglet « En cours » : places restantes ou registre plein */
+  footer: string;
+  /** Lignes d'action sous les parties en cours (emplacement libre, rejoindre…) */
+  slots?: ReactNode;
+}) {
+  const { m } = useI18n();
+  const t = m.dashboard.slots;
+  const style = TONE[tone];
+  const active = games.filter((g) => g.status !== 'completed');
+  const archived = games.filter((g) => g.status === 'completed');
+  const [tab, setTab] = useState<'active' | 'archive'>('active');
+  const shown = tab === 'active' ? active : archived;
+
+  return (
+    <section aria-labelledby={id}>
+      <SectionTitle id={id} rule={style.rule}>
+        {title}
+      </SectionTitle>
+      {intro && <p className="-mt-2 mb-4 text-paper-dim drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.8)]">{intro}</p>}
+
+      <div className={cn(style.panel, 'overflow-hidden')}>
+        {/* Onglets : en cours / archives */}
+        <div role="tablist" className={cn('flex items-end gap-1 border-b px-3 pt-3 sm:px-5', style.tabs)}>
+          {(
+            [
+              ['active', `${t.active} · ${active.length}`],
+              ['archive', `${t.archive} · ${archived.length}`],
+            ] as const
+          ).map(([tabId, label]) => (
+            <button
+              key={tabId}
+              type="button"
+              role="tab"
+              aria-selected={tab === tabId}
+              onClick={() => setTab(tabId)}
+              className={cn(
+                '-mb-px rounded-t-md border border-b-0 px-4 py-2.5 font-label text-xs font-semibold uppercase tracking-label transition-colors',
+                tab === tabId ? style.tabOn : 'border-transparent text-paper-dim hover:text-paper'
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* En-têtes de colonnes (grand écran), seulement s'il y a des parties */}
+        {shown.length > 0 && (
           <div
             aria-hidden="true"
             className="slot-grid hidden gap-x-4 border-b border-line px-5 py-2.5 font-label text-[10px] font-semibold uppercase tracking-label text-paper-faint lg:grid"
@@ -153,31 +248,26 @@ export function SaveSlots({ games, groups, maxActive, dataEnd, now, newGameSlot 
             <span className="text-right">{t.columns.last}</span>
             <span />
           </div>
+        )}
 
-          <ol className="divide-y divide-line">
-            {shown.map((game) => (
-              <SlotRow key={game.id} game={game} group={groups[game.id]} dataEnd={dataEnd} now={now} />
-            ))}
+        <ol className="divide-y divide-line">
+          {shown.map((game) => (
+            <SlotRow key={game.id} game={game} group={groups[game.id]} dataEnd={dataEnd} now={now} tone={tone} />
+          ))}
+          {tab === 'active' && slots}
+        </ol>
 
-            {tab === 'active' && newGameSlot && <li>{newGameSlot}</li>}
-          </ol>
-
-          {/* Pied : places restantes, ou registre plein, ou archives vides */}
-          <p className="border-t border-line px-5 py-3 text-xs text-paper-dim">
-            {tab === 'archive'
-              ? archived.length === 0 && t.archiveEmpty
-              : free > 0
-                ? fmt(t.freeSlots, { count: free })
-                : t.full}
-          </p>
-        </div>
-      </section>
-    </div>
+        {/* Pied : places restantes, ou registre plein, ou archives vides */}
+        <p className="border-t border-line px-5 py-3 text-xs text-paper-dim">
+          {tab === 'archive' ? (archived.length === 0 ? t.archiveEmpty : null) : footer}
+        </p>
+      </div>
+    </section>
   );
 }
 
 /** Grand titre de section, lisible sur le fond illustré */
-export function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+export function SectionTitle({ id, children, rule = 'from-brass/70' }: { id: string; children: ReactNode; rule?: string }) {
   return (
     <div className="mb-4 flex items-center gap-4">
       <h2
@@ -186,7 +276,7 @@ export function SectionTitle({ id, children }: { id: string; children: ReactNode
       >
         {children}
       </h2>
-      <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-brass/70 to-transparent" />
+      <span aria-hidden="true" className={cn('h-px flex-1 bg-gradient-to-r to-transparent', rule)} />
     </div>
   );
 }
@@ -258,7 +348,19 @@ function ContinueCard({ game, group, dataEnd, now }: { game: GameWithStats; grou
 // UNE LIGNE DU REGISTRE
 // ==========================================
 
-function SlotRow({ game, group, dataEnd, now }: { game: GameWithStats; group?: SlotGroup; dataEnd: string; now: string }) {
+function SlotRow({
+  game,
+  group,
+  dataEnd,
+  now,
+  tone = 'brass',
+}: {
+  game: GameWithStats;
+  group?: SlotGroup;
+  dataEnd: string;
+  now: string;
+  tone?: Tone;
+}) {
   const { m, f, fmt, href } = useI18n();
   const t = m.dashboard.slots;
   const { visual } = visualOf(game);
@@ -268,10 +370,20 @@ function SlotRow({ game, group, dataEnd, now }: { game: GameWithStats; group?: S
   const last = ended && game.endedAt ? game.endedAt : game.updatedAt;
 
   return (
-    <li className="group relative transition-colors hover:bg-brass/[0.07] focus-within:bg-brass/[0.07]">
+    <li
+      className={cn(
+        'group relative transition-colors',
+        tone === 'xp' ? 'hover:bg-xp/[0.08] focus-within:bg-xp/[0.08]' : 'hover:bg-brass/[0.07] focus-within:bg-brass/[0.07]'
+      )}
+    >
       <div className="slot-grid grid items-center gap-x-4 gap-y-2 px-3 py-3 sm:px-5">
         {/* Vignette */}
-        <div className="relative row-span-2 h-14 w-20 overflow-hidden rounded border border-brass/25 sm:h-16 sm:w-24 lg:row-span-1">
+        <div
+          className={cn(
+            'relative row-span-2 h-14 w-20 overflow-hidden rounded border sm:h-16 sm:w-24 lg:row-span-1',
+            tone === 'xp' ? 'border-xp/40' : 'border-brass/25'
+          )}
+        >
           <Image
             src={visual.image}
             alt=""

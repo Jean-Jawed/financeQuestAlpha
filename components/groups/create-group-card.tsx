@@ -122,25 +122,26 @@ export function CreateGroupCard({ minDate, maxDate, dataEnd, defaultCurrency }: 
 
   return (
     <>
-      {/* Toute la carte ouvre le formulaire (lien étiré sur le bouton) */}
-      <div className="ledger group flex h-full flex-col overflow-hidden sm:flex-row">
-        <div className="relative h-36 shrink-0 overflow-hidden sm:h-auto sm:w-2/5">
-          <Image
-            src="/landing/course.webp"
-            alt=""
-            fill
-            sizes="(min-width: 768px) 20vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </div>
-        <div className="flex flex-1 flex-col items-start justify-center p-6">
-          <h3 className="font-display text-xl font-semibold text-paper">{t.cardTitle}</h3>
-          <p className="mt-2 text-sm text-paper-dim">{t.cardText}</p>
-          <EnamelButton tone="brass" className="enamel-stretched mt-4 after:absolute after:inset-0 after:content-['']" onClick={() => setOpen(true)}>
-            {t.cta}
-          </EnamelButton>
-        </div>
-      </div>
+      {/* Emplacement libre du registre des groupes : toute la ligne ouvre le formulaire */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="group flex w-full items-center gap-4 px-3 py-3 text-left transition-colors hover:bg-xp/[0.08] focus-visible:bg-xp/[0.08] focus-visible:outline-none sm:px-5"
+      >
+        <span className="relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded border border-dashed border-xp/60 sm:h-16 sm:w-24">
+          <Image src="/landing/course.webp" alt="" fill sizes="96px" className="object-cover opacity-35 transition-opacity group-hover:opacity-60" />
+          <span aria-hidden="true" className="relative font-display text-3xl text-xp-bright drop-shadow-[0_1px_3px_rgb(0_0_0_/_0.9)]">
+            +
+          </span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg font-semibold text-paper group-hover:text-xp-bright">{m.dashboard.slots.freeSlot}</span>
+          <span className="label block text-[10px]">{m.dashboard.slots.groupSlotText}</span>
+        </span>
+        <span className="enamel enamel-brass hidden min-h-[40px] items-center px-5 font-label text-xs font-semibold uppercase tracking-[0.12em] sm:inline-flex">
+          {t.cta}
+        </span>
+      </button>
 
       <Modal isOpen={open} onClose={() => !loading && setOpen(false)} title={t.title} size="lg">
         <div className="space-y-7">
