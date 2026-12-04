@@ -9,6 +9,7 @@
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { TradeTicket, type TradeSelection } from '@/components/game/trade-ticket';
+import { EnamelButton } from '@/components/machine/instruments';
 import { useI18n } from '@/lib/i18n/client';
 import { getScenario } from '@/lib/game/scenarios';
 import { cn } from '@/lib/utils/cn';
@@ -47,6 +48,7 @@ function PositionRow({
   holding,
   currency,
   actionLabel,
+  actionTone,
   lockedLabel,
   onAction,
   compact = false,
@@ -61,6 +63,8 @@ function PositionRow({
   holding: HoldingWithValue;
   currency: string;
   actionLabel: string;
+  /** Couleur du bouton, comme sur le bon d'ordre : vendre en rouge, racheter en vert */
+  actionTone: 'green' | 'red';
   /** Fermeture interdite par le scénario : le motif remplace le bouton */
   lockedLabel?: string;
   onAction: () => void;
@@ -151,13 +155,11 @@ function PositionRow({
           {lockedLabel}
         </p>
       ) : (
-        <button
-          type="button"
-          onClick={onAction}
-          className="col-span-2 justify-self-start font-label text-xs font-semibold uppercase tracking-label text-brass transition-colors hover:text-brass-bright"
-        >
-          {actionLabel} →
-        </button>
+        // Décision majeure du joueur : bouton émaillé bien visible, pas un simple lien
+        <EnamelButton tone={actionTone} size="sm" onClick={onAction} className="col-span-2 mt-1.5 justify-self-start px-4">
+          {actionLabel} {holding.symbol}
+          <span aria-hidden="true">→</span>
+        </EnamelButton>
       )}
     </li>
   );
@@ -230,6 +232,7 @@ export function PositionsPanel({
                     holding={holding}
                     currency={currency}
                     actionLabel={t.sell}
+                    actionTone="red"
                     lockedLabel={allowed.includes('sell') ? undefined : t.locked}
                     onAction={() => pick(holding)}
                     compact={framed}
@@ -252,6 +255,7 @@ export function PositionsPanel({
                     holding={holding}
                     currency={currency}
                     actionLabel={t.cover}
+                    actionTone="green"
                     lockedLabel={allowed.includes('cover') ? undefined : t.locked}
                     onAction={() => pick(holding)}
                     compact={framed}

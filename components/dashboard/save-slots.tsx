@@ -101,72 +101,92 @@ export function SaveSlots({ games, groups, maxActive, dataEnd, now, newGameSlot 
   const free = maxActive - active.length;
 
   return (
-    <div className="space-y-8">
-      {latest && <ContinueCard game={latest} group={groups[latest.id]} dataEnd={dataEnd} now={now} />}
+    <div className="space-y-12">
+      {latest && (
+        <section aria-labelledby="last-game-title">
+          <SectionTitle id="last-game-title">{t.lastGame}</SectionTitle>
+          <ContinueCard game={latest} group={groups[latest.id]} dataEnd={dataEnd} now={now} />
+        </section>
+      )}
 
-      <section className="ledger overflow-hidden" aria-labelledby="slots-title">
-        <h2 id="slots-title" className="sr-only">
-          {m.dashboard.myGames}
-        </h2>
+      <section aria-labelledby="slots-title">
+        <SectionTitle id="slots-title">{m.dashboard.myGames}</SectionTitle>
+        <div className="ledger overflow-hidden">
 
-        {/* Onglets : en cours / archives */}
-        <div role="tablist" className="flex items-end gap-1 border-b border-brass/20 px-3 pt-3 sm:px-5">
-          {(
-            [
-              ['active', `${t.active} · ${active.length}/${maxActive}`],
-              ['archive', `${t.archive} · ${archived.length}`],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={cn(
-                '-mb-px rounded-t-md border border-b-0 px-4 py-2.5 font-label text-xs font-semibold uppercase tracking-label transition-colors',
-                tab === id
-                  ? 'border-brass/40 bg-brass/10 text-brass-bright'
-                  : 'border-transparent text-paper-dim hover:text-paper'
-              )}
-            >
-              {label}
-            </button>
-          ))}
+          {/* Onglets : en cours / archives */}
+          <div role="tablist" className="flex items-end gap-1 border-b border-brass/20 px-3 pt-3 sm:px-5">
+            {(
+              [
+                ['active', `${t.active} · ${active.length}/${maxActive}`],
+                ['archive', `${t.archive} · ${archived.length}`],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                onClick={() => setTab(id)}
+                className={cn(
+                  '-mb-px rounded-t-md border border-b-0 px-4 py-2.5 font-label text-xs font-semibold uppercase tracking-label transition-colors',
+                  tab === id
+                    ? 'border-brass/40 bg-brass/10 text-brass-bright'
+                    : 'border-transparent text-paper-dim hover:text-paper'
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* En-têtes de colonnes (grand écran) */}
+          <div
+            aria-hidden="true"
+            className="slot-grid hidden gap-x-4 border-b border-line px-5 py-2.5 font-label text-[10px] font-semibold uppercase tracking-label text-paper-faint lg:grid"
+          >
+            <span />
+            <span>{t.columns.game}</span>
+            <span>{t.columns.era}</span>
+            <span className="text-right">{t.columns.value}</span>
+            <span className="text-right">{t.columns.sessions}</span>
+            <span className="text-right">{t.columns.achievements}</span>
+            <span className="text-right">{t.columns.last}</span>
+            <span />
+          </div>
+
+          <ol className="divide-y divide-line">
+            {shown.map((game) => (
+              <SlotRow key={game.id} game={game} group={groups[game.id]} dataEnd={dataEnd} now={now} />
+            ))}
+
+            {tab === 'active' && newGameSlot && <li>{newGameSlot}</li>}
+          </ol>
+
+          {/* Pied : places restantes, ou registre plein, ou archives vides */}
+          <p className="border-t border-line px-5 py-3 text-xs text-paper-dim">
+            {tab === 'archive'
+              ? archived.length === 0 && t.archiveEmpty
+              : free > 0
+                ? fmt(t.freeSlots, { count: free })
+                : t.full}
+          </p>
         </div>
-
-        {/* En-têtes de colonnes (grand écran) */}
-        <div
-          aria-hidden="true"
-          className="slot-grid hidden gap-x-4 border-b border-line px-5 py-2.5 font-label text-[10px] font-semibold uppercase tracking-label text-paper-faint lg:grid"
-        >
-          <span />
-          <span>{t.columns.game}</span>
-          <span>{t.columns.era}</span>
-          <span className="text-right">{t.columns.value}</span>
-          <span className="text-right">{t.columns.sessions}</span>
-          <span className="text-right">{t.columns.achievements}</span>
-          <span className="text-right">{t.columns.last}</span>
-          <span />
-        </div>
-
-        <ol className="divide-y divide-line">
-          {shown.map((game) => (
-            <SlotRow key={game.id} game={game} group={groups[game.id]} dataEnd={dataEnd} now={now} />
-          ))}
-
-          {tab === 'active' && newGameSlot && <li>{newGameSlot}</li>}
-        </ol>
-
-        {/* Pied : places restantes, ou registre plein, ou archives vides */}
-        <p className="border-t border-line px-5 py-3 text-xs text-paper-dim">
-          {tab === 'archive'
-            ? archived.length === 0 && t.archiveEmpty
-            : free > 0
-              ? fmt(t.freeSlots, { count: free })
-              : t.full}
-        </p>
       </section>
+    </div>
+  );
+}
+
+/** Grand titre de section, lisible sur le fond illustré */
+export function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div className="mb-4 flex items-center gap-4">
+      <h2
+        id={id}
+        className="shrink-0 font-display text-3xl font-semibold text-paper drop-shadow-[0_2px_8px_rgb(0_0_0_/_0.8)] sm:text-4xl"
+      >
+        {children}
+      </h2>
+      <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-brass/70 to-transparent" />
     </div>
   );
 }
@@ -200,8 +220,7 @@ function ContinueCard({ game, group, dataEnd, now }: { game: GameWithStats; grou
 
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 p-5 sm:p-7">
         <div>
-          <p className="label text-brass-bright">{t.continue}</p>
-          <GameTitle game={game} group={group} className="mt-1.5 text-2xl sm:text-3xl" />
+          <GameTitle game={game} group={group} className="text-2xl sm:text-3xl" />
           <GameSubtitle game={game} group={group} className="mt-1" />
         </div>
 

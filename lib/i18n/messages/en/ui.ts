@@ -170,7 +170,7 @@ export const ui: UiMessages = {
     },
     archive: 'Matured certificates',
     archiveEmpty: 'Your finished games will appear here.',
-    myGames: 'My certificates',
+    myGames: 'My games',
     activeGames: '{active} / {max} games in progress',
     crisisLimit: 'To relive {crisis}, first finish one of your {max} games in progress (the “Retire” button in the game).',
     gameCard: {
@@ -188,6 +188,7 @@ export const ui: UiMessages = {
     },
     slots: {
       continue: 'Continue',
+      lastGame: 'Last game',
       resume: 'Resume',
       summary: 'Summary',
       active: 'In progress',

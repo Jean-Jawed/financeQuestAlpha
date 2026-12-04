@@ -170,7 +170,7 @@ export const ui = {
     },
     archive: 'Titres échus',
     archiveEmpty: 'Vos parties terminées apparaîtront ici.',
-    myGames: 'Mes titres',
+    myGames: 'Mes parties',
     activeGames: '{active} / {max} parties en cours',
     crisisLimit: 'Pour revivre {crisis}, terminez d’abord une de vos {max} parties en cours (bouton « Prendre ma retraite » dans la partie).',
     gameCard: {
@@ -188,6 +188,7 @@ export const ui = {
     },
     slots: {
       continue: 'Continuer',
+      lastGame: 'Dernière partie',
       resume: 'Reprendre',
       summary: 'Bilan',
       active: 'En cours',

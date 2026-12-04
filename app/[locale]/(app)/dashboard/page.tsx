@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation';
 import { getSessionState } from '@/lib/auth/session';
 import Image from 'next/image';
 import { PlayerStrip } from '@/components/dashboard/player-strip';
-import { SaveSlots, type SlotGroup } from '@/components/dashboard/save-slots';
+import { SaveSlots, SectionTitle, type SlotGroup } from '@/components/dashboard/save-slots';
 import { CreateGameCard } from '@/components/dashboard/create-game-card';
 import { CRISIS_PRESETS } from '@/lib/game/groups';
 import { CreateGroupCard } from '@/components/groups/create-group-card';
@@ -189,12 +189,8 @@ export default async function DashboardPage({
 
           {/* Parties de groupe : organiser, ou rejoindre avec un code */}
           <section aria-labelledby="groups-title">
-            <div className="mb-5">
-              <h2 id="groups-title" className="font-display text-2xl font-semibold text-paper">
-                {ui.groups.sectionTitle}
-              </h2>
-              <p className="mt-1 text-paper-dim">{ui.groups.sectionIntro}</p>
-            </div>
+            <SectionTitle id="groups-title">{ui.groups.sectionTitle}</SectionTitle>
+            <p className="-mt-2 mb-5 text-paper-dim drop-shadow-[0_1px_4px_rgb(0_0_0_/_0.8)]">{ui.groups.sectionIntro}</p>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {activeGames < MAX_ACTIVE_GAMES && (
                 <CreateGroupCard minDate={coverage.start} maxDate={lastStartDate} dataEnd={coverage.end} defaultCurrency={preferredCurrency} />
