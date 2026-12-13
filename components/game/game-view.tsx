@@ -2,10 +2,12 @@
  * PASTFOLIO - COMPONENT: GameView
  * La partie, « salle des machines » (docs/reviewOct2026/phase3/03_refonte_da.md)
  *
- * Bureau (1024 px et plus) : fiche du joueur, compteur de valeur et pupitre de
- * séance ; puis carnet de cotes, l'actif choisi (courbe en cadre miroir et
+ * Bureau (1024 px et plus) : la manchette des Nouvelles du monde (à la place de
+ * l'en-tête de partie, ramené à une ligne) ; fiche du joueur, compteur de valeur et
+ * pupitre de séance ; puis carnet de cotes, l'actif choisi (courbe en cadre miroir et
  * guichet posé) et le portefeuille ; enfin journal du marché et livre d'ordres.
- * Téléphone : bandeau collant (médaillon, XP, valeur), onglets en plaques,
+ * Téléphone : bandeau collant (médaillon, XP, valeur), onglets en plaques (dont le
+ * Journal, ouvert seul après une séance qui fait la une),
  * barre d'action en bas (passer un ordre, séance suivante), ticket en tiroir.
  *
  * Partie de groupe : panneau du groupe et, en tempo synchronisé, séance commune.
@@ -40,6 +42,9 @@ import { FirstHint } from '@/components/tutorial/first-hint';
 import { useTutorial } from '@/lib/tutorial/store';
 import { Frame, Plate } from '@/components/machine/frame';
 import { EnamelButton, Gauge } from '@/components/machine/instruments';
+import { NewsBand, NewsStrip, type NewsView } from '@/components/news/news-band';
+import { NewsDrawer, NewsPaper, SpecialEdition } from '@/components/news/news-paper';
+import { useNewsEdition } from '@/components/news/use-news';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/lib/i18n/client';
@@ -55,8 +60,9 @@ import type {
   HoldingWithValue,
 } from '@/types/game';
 import type { Transaction } from '@/types/database';
+import type { NewsAsset } from '@/lib/news/types';
 
-type MobileTab = 'chart' | 'positions' | 'book' | 'market' | 'group';
+type MobileTab = 'chart' | 'positions' | 'book' | 'news' | 'market' | 'group';
 
 /** Visite guidée sur téléphone : l'onglet à ouvrir pour chaque étape */
 const TOUR_TABS: Partial<Record<TourStepId, MobileTab>> = {
@@ -99,6 +105,16 @@ export function GameView({ gameId }: { gameId: string }) {
   const [tab, setTab] = useState<MobileTab>('chart');
   const signalTour = useTutorial((s) => s.signal);
 
+  // Les Nouvelles du monde : comment la séance a avancé (séance, avance rapide) et d'où
+  const [advance, setAdvance] = useState<{ kind: 'session' | 'fast'; from: string } | null>(null);
+  // Séance dont la manchette vient de s'imprimer (animation), journal ouvert, édition spéciale
+  const [freshDate, setFreshDate] = useState<string | null>(null);
+  const [newsView, setNewsView] = useState<NewsView | null>(null);
+  const [paperView, setPaperView] = useState<NewsView>('today');
+  const [special, setSpecial] = useState(false);
+  // Téléphone : séance dont le journal a été ouvert (pastille, bandeau)
+  const [newsSeen, setNewsSeen] = useState<string | null>(null);
+
   function applyState(state: GameState) {
     setGame(state.game);
     setPortfolio(state.portfolio);
@@ -136,6 +152,32 @@ export function GameView({ gameId }: { gameId: string }) {
   function handleSessionDone(state?: GameState) {
     handleActionDone(state);
     signalTour('session');
+  }
+
+  // Le journal saura s'il doit s'imprimer, tomber en édition spéciale ou compter les séances sautées
+  function advanced(kind: 'session' | 'fast', from: string) {
+    return (state?: GameState) => {
+      setAdvance({ kind, from });
+      setNewsView(null);
+      setSpecial(false);
+      handleSessionDone(state);
+    };
+  }
+
+  function openNews(view: NewsView) {
+    setPaperView(view);
+    setNewsView(view);
+  }
+
+  // Un actif cité par le journal : il s'affiche au centre, comme depuis le carnet
+  function selectFromNews(asset: NewsAsset) {
+    setNewsView(null);
+    select({ asset, mode: 'open' });
+    if (isDesktop) {
+      requestAnimationFrame(() =>
+        document.querySelector('[data-tour="chart"] > *')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      );
+    }
   }
 
   // Visite guidée sur téléphone : ouvrir l'onglet de l'étape, monter ou ranger le ticket
@@ -182,6 +224,7 @@ export function GameView({ gameId }: { gameId: string }) {
   function handleGroupUpdate(view: GroupView) {
     setGroupView(view);
     if (game && (view.viewer.date !== game.currentDate || view.viewer.status !== game.status)) {
+      if (view.viewer.date !== game.currentDate) setAdvance({ kind: 'session', from: game.currentDate });
       fetchGameData();
     }
   }
@@ -206,6 +249,34 @@ export function GameView({ gameId }: { gameId: string }) {
       mode: 'open',
     });
   }, [game, holdings, selection]);
+
+  // Les Nouvelles du monde : l'édition de la séance courante
+  const edition = useNewsEdition(gameId, game?.currentDate ?? null, advance?.kind === 'fast' ? advance.from : null);
+  const editionData = edition.data;
+
+  // Nouvelle édition après une séance jouée : la manchette s'imprime ; un jour de une,
+  // l'édition spéciale tombe (bureau) ou l'onglet Journal s'ouvre (téléphone)
+  useEffect(() => {
+    if (!editionData || !advance || editionData.date === advance.from) return;
+    setFreshDate(editionData.date);
+    if (advance.kind === 'session' && editionData.items[0]?.importance === 3) {
+      if (isDesktop) setSpecial(true);
+      else setTab('news');
+    }
+    setAdvance(null);
+  }, [editionData, advance, isDesktop]);
+
+  // Téléphone : journal ouvert, la pastille et le bandeau s'effacent pour cette séance
+  useEffect(() => {
+    if (tab === 'news' && game?.currentDate) setNewsSeen(game.currentDate);
+  }, [tab, game?.currentDate]);
+
+  // Téléphone : l'onglet ouvert d'office (journal, visite guidée) reste visible dans la barre d'onglets
+  useEffect(() => {
+    document
+      .querySelector(`[data-tab="${tab}"]`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  }, [tab]);
 
   // Devise de cotation de l'actif choisi
   const selectedSymbol = selection?.asset.symbol;
@@ -294,7 +365,7 @@ export function GameView({ gameId }: { gameId: string }) {
       endDate={scenario.rules.period?.end ?? game.dataEndDate ?? game.currentDate}
       totalValue={portfolio.totalValue}
       currency={game.currency}
-      onDayAdvanced={handleSessionDone}
+      onDayAdvanced={advanced('session', game.currentDate)}
       sync={sync}
       onWaiting={() => groupView && setGroupView({ ...groupView, viewer: { ...groupView.viewer, ready: true } })}
       aside={layout === 'desk' ? <Gauge value={cashShare} label={t.cashShare} size={64} /> : undefined}
@@ -308,7 +379,7 @@ export function GameView({ gameId }: { gameId: string }) {
             currency={game.currency}
             hasShorts={portfolio.shortLiability > 0}
             inGroup={Boolean(game.groupId)}
-            onAdvanced={handleSessionDone}
+            onAdvanced={advanced('fast', game.currentDate)}
           />
         )
       }
@@ -490,6 +561,44 @@ export function GameView({ gameId }: { gameId: string }) {
     </header>
   );
 
+  // ---------- Les Nouvelles du monde ----------
+
+  const newsItems = editionData?.items ?? [];
+  const newsUnseen = newsItems.length > 0 && newsSeen !== game.currentDate;
+  const paperProps = {
+    gameId: game.id,
+    currentDate: game.currentDate,
+    startDate: game.startDate,
+    session: game.sessionsPlayed + 1,
+    edition: editionData,
+    error: edition.error,
+    onSelectAsset: selectFromNews,
+  };
+
+  // En-tête de partie du bureau : une seule ligne, la manchette prend la place libérée
+  const metaLine = (
+    <header className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <Link href={href('/dashboard')} className="label transition-colors hover:text-paper">
+        {m.game.back}
+      </Link>
+      <h1 className="font-display text-lg font-semibold text-paper">{fmt(m.game.openedOn, { date: f.date(game.startDate) })}</h1>
+      <HelpMenu withLabel />
+      <dl className="ml-auto flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+        {[
+          [m.scenarios.label, scenarioName, 'font-display'],
+          [m.game.serial, fmt(m.game.serialValue, { serial }), 'num'],
+          [m.game.currency, game.currency, 'num'],
+          [m.game.fees, f.percent(game.settings.transaction_fees, 2, false), 'num'],
+        ].map(([label, value, font]) => (
+          <div key={label} className="flex items-baseline gap-1.5">
+            <dt className="label text-[10px]">{label}</dt>
+            <dd className={cn(font, 'text-paper')}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+  );
+
   // ---------- Bureau ----------
 
   if (isDesktop) {
@@ -497,8 +606,15 @@ export function GameView({ gameId }: { gameId: string }) {
       <div>
         {tickerItems.length >= 3 && <TickerTape items={tickerItems} />}
 
-        <div className="container mx-auto space-y-8 px-4 py-8">
-          {meta}
+        <div className="container mx-auto space-y-6 px-4 py-6">
+          {metaLine}
+          <NewsBand
+            edition={editionData}
+            error={edition.error}
+            session={game.sessionsPlayed + 1}
+            fresh={freshDate === game.currentDate}
+            onOpen={openNews}
+          />
           {marginCall}
 
           <section className="grid grid-cols-[minmax(0,42fr)_minmax(0,46fr)_minmax(0,48fr)] items-stretch gap-5">
@@ -538,6 +654,19 @@ export function GameView({ gameId }: { gameId: string }) {
           </section>
         </div>
 
+        {newsView && <NewsDrawer {...paperProps} view={paperView} onView={setPaperView} onClose={() => setNewsView(null)} />}
+        {special && newsItems[0] && (
+          <SpecialEdition
+            item={newsItems[0]}
+            date={game.currentDate}
+            session={game.sessionsPlayed + 1}
+            onClose={() => setSpecial(false)}
+            onRead={() => {
+              setSpecial(false);
+              openNews('today');
+            }}
+          />
+        )}
         <MedalOverlay />
         {tour}
       </div>
@@ -546,7 +675,7 @@ export function GameView({ gameId }: { gameId: string }) {
 
   // ---------- Téléphone et petite tablette ----------
 
-  const tabs: MobileTab[] = ['chart', 'positions', 'book', 'market', ...(game.groupId ? (['group'] as const) : [])];
+  const tabs: MobileTab[] = ['chart', 'positions', 'book', 'news', 'market', ...(game.groupId ? (['group'] as const) : [])];
   const up = (session?.change ?? 0) >= 0;
 
   return (
@@ -578,21 +707,31 @@ export function GameView({ gameId }: { gameId: string }) {
           <button
             key={id}
             type="button"
+            data-tab={id}
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={cn(
-              'flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded px-4 leading-tight',
+              'relative flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded px-4 leading-tight',
               tab === id ? 'plate' : 'border border-wood-edge bg-black/20 text-paper-dim'
             )}
           >
             <span className="font-label text-xs font-semibold uppercase tracking-label">{t.tabs[id]}</span>
             <span className="text-[10px] normal-case opacity-75">{t.tabHints[id]}</span>
+            {id === 'news' && tab !== 'news' && newsUnseen && (
+              <span
+                key={game.currentDate}
+                className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] animate-stamp place-items-center rounded-full bg-loss-deep px-1 font-label text-[11px] font-bold text-[#fff3e6] shadow-[0_0_0_2px_theme(colors.ink.DEFAULT)]"
+              >
+                {newsItems.length}
+              </span>
+            )}
           </button>
         ))}
       </nav>
 
       <div className="space-y-6 px-4">
         {marginCall}
+        {tab !== 'news' && newsUnseen && <NewsStrip item={newsItems[0]} onOpen={() => setTab('news')} />}
         {tab === 'chart' && (
           <>
             {chart}
@@ -614,6 +753,11 @@ export function GameView({ gameId }: { gameId: string }) {
           </>
         )}
         {tab === 'book' && book}
+        {tab === 'news' && (
+          <div className="newsprint rounded-md px-3.5 py-4">
+            <NewsPaper {...paperProps} view="today" onView={() => undefined} compact />
+          </div>
+        )}
         {tab === 'market' && (
           <>
             {journal}

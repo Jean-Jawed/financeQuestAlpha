@@ -196,6 +196,31 @@
     box-shadow: inset 0 1px 0 #fffdf6, 0 2px 4px rgb(0 0 0 / 0.45);
   }
 
+  /* Les Nouvelles du monde : papier journal ivoire, filet intérieur imprimé */
+  .newsprint {
+    position: relative;
+    color: theme('colors.ivory.ink');
+    background: linear-gradient(180deg, #f7efdd 0%, theme('colors.ivory.deep') 100%);
+    border: 1px solid theme('colors.ivory.line');
+    box-shadow: inset 0 1px 0 #fffdf6, 0 3px 0 rgb(0 0 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.45);
+  }
+  .newsprint-rule::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgb(168 149 106 / 0.45);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  /* Nom du journal : Bodoni italique, très gras */
+  .masthead {
+    font-family: var(--font-display), Georgia, serif;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
   /* Registre du tableau de bord : verre fumé sur le fond illustré, filet de laiton
      (volontairement sans noyer ni moulure : l'écran de jeu garde la machine) */
   .ledger {

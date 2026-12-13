@@ -18,7 +18,9 @@ import {
   date,
   boolean,
   integer,
+  smallint,
   bigint,
+  index,
   jsonb,
   primaryKey,
   unique,
@@ -351,6 +353,42 @@ export const gameSnapshots = pgTable(
 );
 
 // ==========================================
+// TABLE: news (Les Nouvelles du monde, script 12)
+// ==========================================
+
+/**
+ * Le journal du jeu : une ligne par nouvelle, affichée à la séance `date`.
+ * Données de référence en lecture seule, remplies par scripts/import-news.mjs.
+ * `image` est la clé déjà résolue du bucket Storage « news » (grand/ et vignette/).
+ */
+export const news = pgTable(
+  'news',
+  {
+    id: text('id').primaryKey(),
+    date: date('date').notNull(),
+    /** 1 générale, 2 financière, 3 bilan de marché */
+    type: smallint('type').notNull(),
+    /** 1 brève, 2 article, 3 une */
+    importance: smallint('importance').notNull(),
+    titleFr: text('title_fr').notNull(),
+    ledeFr: text('lede_fr'),
+    titleEn: text('title_en').notNull(),
+    ledeEn: text('lede_en'),
+    theme: text('theme').notNull(),
+    /** Humeur de -2 (très négative) à +2 (très positive) */
+    mood: smallint('mood').notNull(),
+    chain: text('chain'),
+    image: text('image').notNull(),
+    assets: text('assets').array().default(sql`'{}'`).notNull(),
+    /** Symboles jouables de la base prix (assets.symbol) */
+    gameAssets: text('game_assets').array().default(sql`'{}'`).notNull(),
+    sources: text('sources').array().default(sql`'{}'`).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('news_date_idx').on(table.date)]
+);
+
+// ==========================================
 // RELATIONS (pour Drizzle queries)
 // ==========================================
 
@@ -425,3 +463,5 @@ export type NewUserAchievement = typeof userAchievements.$inferInsert;
 export type Group = typeof groups.$inferSelect;
 export type GroupMember = typeof groupMembers.$inferSelect;
 export type GroupMessage = typeof groupMessages.$inferSelect;
+
+export type News = typeof news.$inferSelect;

@@ -148,6 +148,20 @@ const config: Config = {
           from: { opacity: '0.2', transform: 'translateY(-35%)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        // Les Nouvelles du monde : la manchette s'imprime, l'édition spéciale tombe, le journal glisse
+        'press-in': {
+          '0%': { opacity: '0', transform: 'translateY(-10px) scaleY(0.7)', filter: 'blur(3px)' },
+          '100%': { opacity: '1', transform: 'none', filter: 'none' },
+        },
+        'paper-drop': {
+          '0%': { opacity: '0', transform: 'translateY(-50px) rotate(-6deg) scale(0.88)' },
+          '70%': { opacity: '1' },
+          '100%': { opacity: '1', transform: 'rotate(-0.6deg)' },
+        },
+        'drawer-in': {
+          from: { transform: 'translateX(100%)' },
+          to: { transform: 'translateX(0)' },
+        },
         'xp-float': {
           '0%': { opacity: '0', transform: 'translateY(12px) scale(0.9)' },
           '15%': { opacity: '1', transform: 'translateY(0) scale(1.05)' },
@@ -168,6 +182,9 @@ const config: Config = {
         'rise-slow': 'rise-slow 700ms cubic-bezier(.2,.7,.2,1) both',
         'spin-slow': 'spin 160s linear infinite',
         'xp-float': 'xp-float 2.4s ease-out both',
+        'press-in': 'press-in 700ms cubic-bezier(.2,.8,.2,1) both',
+        'paper-drop': 'paper-drop 750ms cubic-bezier(.18,.9,.25,1.05) both',
+        'drawer-in': 'drawer-in 380ms cubic-bezier(.2,.8,.2,1) both',
         odometer: 'odometer 0.55s cubic-bezier(.2,.9,.3,1.1) both',
         'flash-gain': 'flash-gain 1.8s ease-out both',
         'flash-loss': 'flash-loss 1.8s ease-out both',
