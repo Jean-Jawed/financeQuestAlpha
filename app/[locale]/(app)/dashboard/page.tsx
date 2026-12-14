@@ -23,7 +23,7 @@ import { getRemainingDays } from '@/lib/game/next-day';
 import { getPriceCoverage } from '@/lib/market/calendar';
 import { ProfileMissing } from '@/components/dashboard/profile-missing';
 import { ProfileReminder } from '@/components/dashboard/profile-reminder';
-import { InstallCard } from '@/components/pwa/install';
+import { InstallChip } from '@/components/pwa/install';
 import { loadProfile } from '@/lib/profile/server';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
 import { pageMetadata } from '@/lib/seo';
@@ -156,9 +156,18 @@ export default async function DashboardPage({
             bestReturn={bestReturn}
           />
 
-          {!user.onboardingDone && <ProfileReminder name={user.name} avatarId={user.avatarId} />}
-
-          <InstallCard />
+          {/* À faire : une ligne d'étiquettes, les parties restent en haut de l'écran */}
+          <div className="flex flex-wrap gap-3 empty:hidden">
+            {!user.onboardingDone && (
+              <ProfileReminder
+                name={user.name}
+                avatarId={user.avatarId}
+                filled={[profile?.avatarId, profile?.motto, profile?.country, profile?.preferredCurrency].filter(Boolean).length}
+                total={4}
+              />
+            )}
+            <InstallChip />
+          </div>
 
           {/* Arrivée par « Revivre cette crise » alors que le plafond de parties est atteint */}
           {initialCrisis && activeGames >= MAX_ACTIVE_GAMES && (

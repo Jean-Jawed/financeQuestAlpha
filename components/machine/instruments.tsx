@@ -110,7 +110,7 @@ export function XpTube({ xpTotal, compact = false, className }: { xpTotal: numbe
         aria-valuenow={info.intoLevel}
         aria-label={fmt(m.xp.toNext, { xp: info.levelSize - info.intoLevel, level: info.level + 1 })}
       >
-        <div className="h-full overflow-hidden rounded-full bg-[#120C16] shadow-[inset_0_1px_3px_rgba(0,0,0,0.9)]">
+        <div className="h-full overflow-hidden rounded-full track">
           <div
             className="h-full rounded-full bg-gradient-to-b from-[#A78CE0] via-[#6E52B5] to-[#4C3790] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-[width] duration-700"
             style={{ width: `${Math.round(info.progress * 100)}%` }}

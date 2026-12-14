@@ -5,7 +5,8 @@
 
 'use client';
 
-import { useEffect, useRef, ReactNode } from 'react';
+import { useEffect, useRef, useState, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils/cn';
 import { useI18n } from '@/lib/i18n/client';
 
@@ -39,6 +40,14 @@ export function Modal({
 }: ModalProps) {
   const { m } = useI18n();
   const modalRef = useRef<HTMLDivElement>(null);
+  // La fenêtre s'ouvre à la racine de l'écran ([data-modal-root], sinon le body) :
+  // un en-tête collant (z-index) ne l'enferme pas sous la barre d'action
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const [target, setTarget] = useState<Element | null>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    setTarget(anchorRef.current?.closest('[data-modal-root]') ?? document.body);
+  }, [isOpen]);
 
   // Sizes
   const sizes = {
@@ -81,8 +90,9 @@ export function Modal({
   }, [isOpen]);
 
   if (!isOpen) return null;
+  if (!target) return <span ref={anchorRef} hidden />;
 
-  return (
+  return createPortal(
     <div
       // Téléphone : la fenêtre monte du bas de l'écran, à portée du pouce
       className="fixed inset-0 z-50 flex animate-fade items-end justify-center sm:items-center sm:p-4"
@@ -133,7 +143,8 @@ export function Modal({
         {/* Content */}
         <div className="p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    target
   );
 }
 

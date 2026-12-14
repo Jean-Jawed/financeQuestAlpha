@@ -199,7 +199,7 @@ export function NextDayButton({
         {button}
         {/* Frise de la partie */}
         <div>
-          <div className="relative h-1.5 overflow-hidden rounded-full bg-[#120C16] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]">
+          <div className="relative h-1.5 overflow-hidden rounded-full track">
             <div
               className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brass-deep to-brass-bright transition-[width] duration-500"
               style={{ width: `${progress}%` }}

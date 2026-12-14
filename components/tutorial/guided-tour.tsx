@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils/cn';
 // ÉTAPES
 // ==========================================
 
-export type TourStepId = 'welcome' | 'value' | 'book' | 'chart' | 'desk' | 'positions' | 'session' | 'journal' | 'help';
+export type TourStepId = 'welcome' | 'value' | 'book' | 'chart' | 'desk' | 'positions' | 'session' | 'news' | 'journal' | 'help';
 export type TourLayout = 'desk' | 'mobile';
 
 interface TourStep {
@@ -43,6 +43,8 @@ const STEPS: TourStep[] = [
   { id: 'desk', targets: ['desk', 'order-button'], wait: 'order' },
   { id: 'positions', targets: ['positions'] },
   { id: 'session', targets: ['session'], wait: 'session' },
+  // Juste après la première séance : la première édition vient de paraître
+  { id: 'news', targets: ['news'] },
   { id: 'journal', targets: ['journal'] },
   { id: 'help', targets: ['help'] },
 ];

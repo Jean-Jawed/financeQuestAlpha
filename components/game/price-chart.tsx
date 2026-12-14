@@ -253,8 +253,8 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
         >
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#C9A45C" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#C9A45C" stopOpacity="0" />
+              <stop offset="0%" style={{ stopColor: 'rgb(var(--c-brass))' }} stopOpacity="0.22" />
+              <stop offset="100%" style={{ stopColor: 'rgb(var(--c-brass))' }} stopOpacity="0" />
             </linearGradient>
           </defs>
 
@@ -266,7 +266,7 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
               x2={WIDTH}
               y1={PAD_Y + ratio * (PRICE_HEIGHT - PAD_Y * 2)}
               y2={PAD_Y + ratio * (PRICE_HEIGHT - PAD_Y * 2)}
-              stroke="rgb(239 230 210 / 0.08)"
+              className="stroke-paper/10"
               strokeDasharray="2 4"
               vectorEffect="non-scaling-stroke"
             />
@@ -282,13 +282,13 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
                   width={barWidth}
                   y={HEIGHT - (p.volume / maxVolume) * (VOLUME_HEIGHT - 4)}
                   height={(p.volume / maxVolume) * (VOLUME_HEIGHT - 4)}
-                  fill={i === index ? '#C9A45C' : 'rgb(239 230 210 / 0.14)'}
+                  className={i === index ? 'fill-brass' : 'fill-paper/15'}
                 />
               ) : null
             )}
 
           <path d={area} fill={`url(#${gradientId})`} />
-          <path d={line} fill="none" stroke="#C9A45C" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+          <path d={line} fill="none" className="stroke-brass" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
 
           {/* Prix de revient */}
           {costPrice !== undefined && (
@@ -297,7 +297,7 @@ export function PriceChart({ symbol, currentDate, currency, costPrice, trades = 
               x2={WIDTH}
               y1={y(costPrice)}
               y2={y(costPrice)}
-              stroke="#EFE6D2"
+              className="stroke-paper"
               strokeOpacity="0.55"
               strokeDasharray="6 4"
               vectorEffect="non-scaling-stroke"

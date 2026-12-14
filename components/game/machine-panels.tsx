@@ -55,7 +55,7 @@ export function PlayerPlate({ achievements, sessions, groupRank, compact = false
 
   return (
     <Frame outerClassName={className} className="flex h-full items-center gap-4 overflow-hidden px-4 py-2.5 pl-7">
-      <Gear className="absolute -left-12 -top-12 h-32 w-32 opacity-20" />
+      <Gear className="ornament -left-12 -top-12 h-32 w-32 opacity-20" />
       <Medallion avatarId={user.avatarId} name={user.name} xpTotal={user.xpTotal} size={72} ornate />
       <div className="relative min-w-0 flex-1">
         <Plate className="max-w-full truncate px-3 py-1 font-display text-sm normal-case leading-tight tracking-normal">{user.name}</Plate>
@@ -246,7 +246,7 @@ export function NextAchievement({ gameId, currency, refreshKey }: { gameId: stri
               {show(data.nearest.current, data.nearest.unit)} / {show(data.nearest.target, data.nearest.unit)}
             </span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#120C16] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]">
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full track">
             <div
               className="h-full rounded-full bg-gradient-to-b from-[#A78CE0] to-[#4C3790] transition-[width] duration-700"
               style={{ width: `${Math.round(data.nearest.ratio * 100)}%` }}

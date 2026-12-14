@@ -8,8 +8,77 @@
    ========================================== */
 
 @layer base {
-  :root {
+  /* Jetons de couleur en canaux RGB (tailwind.config.ts les lit avec l'opacité).
+     :root et .salle : la salle, sombre (tout le site).
+     .titre : l'écran de jeu, « Titre au porteur » (papier de titre guilloché, encre
+     vert-noir, filets gravés, laiton). Les mêmes noms prennent l'autre sens :
+     ink reste le fond, paper le texte. */
+  :root,
+  .salle {
     color-scheme: dark;
+    --c-ink: 15 29 25; /* fond : encre vert-noir des billets */
+    --c-ink-2: 22 42 36; /* panneaux */
+    --c-ink-3: 30 55 48; /* surélevé, survol */
+    --c-ink-4: 40 70 61; /* contrôles */
+    --c-paper: 239 230 210; /* ivoire papier-titre */
+    --c-paper-dim: 169 160 140; /* texte secondaire */
+    --c-paper-faint: 125 118 101; /* texte tertiaire (décoratif) */
+    --c-paper-ink: 27 36 32; /* texte sur carte ivoire */
+    --c-brass: 201 164 92; /* laiton */
+    --c-brass-bright: 227 196 126;
+    --c-brass-deep: 142 112 52;
+    --c-brass-shine: 244 216 145; /* arête éclairée des moulures */
+    --c-brass-shadow: 90 63 18; /* gorge des moulures */
+    --c-gain: 93 174 128; /* vert billet */
+    --c-gain-deep: 46 107 76;
+    --c-loss: 217 96 63; /* vermillon de tampon */
+    --c-loss-deep: 168 56 31;
+    --c-wood-dark: 30 17 10; /* noyer : veines sombres */
+    --c-wood: 62 35 20;
+    --c-wood-light: 96 56 33;
+    --c-wood-edge: 36 21 11; /* bord des panneaux */
+    --c-glass: 14 23 20; /* écran d'instrument encastré */
+    --c-xp: 164 124 255; /* expérience : améthyste */
+    --c-xp-bright: 201 179 255;
+    --c-xp-deep: 124 92 255;
+    --track: 18 12 22; /* rainure des jauges */
+  }
+
+  .titre {
+    color-scheme: light;
+    --c-ink: 232 238 231; /* papier de titre, vert pâle */
+    --c-ink-2: 247 249 244; /* cartes */
+    --c-ink-3: 220 229 219; /* surélevé, survol */
+    --c-ink-4: 203 216 205; /* contrôles */
+    --c-paper: 16 37 30; /* encre vert-noir */
+    --c-paper-dim: 85 104 94;
+    --c-paper-faint: 124 140 131;
+    --c-paper-ink: 27 36 32;
+    --c-brass: 138 106 34; /* laiton, assombri pour se lire sur papier */
+    --c-brass-bright: 120 90 26;
+    --c-brass-deep: 158 122 44;
+    --c-brass-shine: 233 210 154;
+    --c-brass-shadow: 90 63 18;
+    --c-gain: 29 117 72;
+    --c-gain-deep: 20 90 55;
+    --c-loss: 180 65 42;
+    --c-loss-deep: 142 47 28;
+    --c-wood-dark: 11 28 22; /* plus de noyer : l'encre en tient lieu */
+    --c-wood: 16 37 30;
+    --c-wood-light: 28 58 47;
+    --c-wood-edge: 163 181 170;
+    --c-glass: 220 229 219;
+    --c-xp: 106 76 196;
+    --c-xp-bright: 124 92 214;
+    --c-xp-deep: 86 60 170;
+    --track: 203 216 205;
+    color: rgb(var(--c-paper));
+    background-color: rgb(var(--c-ink));
+    /* Guilloché : cercles concentriques très fins, comme le fond d'un titre gravé */
+    background-image: repeating-radial-gradient(circle at 50% -20%, transparent 0 11px, rgb(16 37 30 / 0.035) 11px 12px);
+  }
+  .salle {
+    color: rgb(var(--c-paper));
   }
 
   html {
@@ -102,7 +171,7 @@
   /* Noyer verni : texture, lumière en haut, ombre en bas, liseré clair */
   .wood {
     position: relative;
-    color: theme('colors.paper.DEFAULT');
+    color: rgb(var(--c-paper));
     background-image:
       linear-gradient(180deg, rgb(255 214 160 / 0.1) 0%, rgb(255 214 160 / 0) 18%, transparent 70%, rgb(0 0 0 / 0.35) 100%),
       url('/textures/noyer.webp');
@@ -174,16 +243,16 @@
     flex: 1;
     position: relative;
     border-radius: 5px;
-    background: radial-gradient(120% 70% at 50% 0%, rgb(227 196 126 / 0.07), transparent 60%), theme('colors.glass');
-    box-shadow: inset 0 0 0 5px theme('colors.glass'), inset 0 0 0 6px rgb(201 164 92 / 0.45), inset 0 0 34px rgb(0 0 0 / 0.65);
+    background: radial-gradient(120% 70% at 50% 0%, rgb(227 196 126 / 0.07), transparent 60%), rgb(var(--c-glass));
+    box-shadow: inset 0 0 0 5px rgb(var(--c-glass)), inset 0 0 0 6px rgb(201 164 92 / 0.45), inset 0 0 34px rgb(0 0 0 / 0.65);
   }
 
   /* Écran d'instrument encastré (listes, compteurs) */
   .glass {
     position: relative;
     border-radius: 8px;
-    border: 2px solid theme('colors.wood.edge');
-    background: radial-gradient(120% 60% at 30% 0%, rgb(255 255 255 / 0.06), transparent 55%), theme('colors.glass');
+    border: 2px solid rgb(var(--c-wood-edge));
+    background: radial-gradient(120% 60% at 30% 0%, rgb(255 255 255 / 0.06), transparent 55%), rgb(var(--c-glass));
     box-shadow: inset 0 0 22px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 214 160 / 0.15);
   }
 
@@ -351,7 +420,7 @@
   /* Visite guidée : projecteur (voile autour, liseré de laiton qui respire) */
   .tour-spotlight {
     box-shadow:
-      0 0 0 2px theme('colors.brass.bright'),
+      0 0 0 2px rgb(var(--c-brass-bright)),
       0 0 18px 4px rgb(227 196 126 / 0.45),
       0 0 0 9999px rgb(5 11 9 / 0.62);
     animation: tour-breathe 2.4s ease-in-out infinite;
@@ -360,13 +429,13 @@
     0%,
     100% {
       box-shadow:
-        0 0 0 2px theme('colors.brass.bright'),
+        0 0 0 2px rgb(var(--c-brass-bright)),
         0 0 18px 4px rgb(227 196 126 / 0.45),
         0 0 0 9999px rgb(5 11 9 / 0.62);
     }
     50% {
       box-shadow:
-        0 0 0 2px theme('colors.brass.shine'),
+        0 0 0 2px rgb(var(--c-brass-shine)),
         0 0 28px 8px rgb(227 196 126 / 0.6),
         0 0 0 9999px rgb(5 11 9 / 0.62);
     }
@@ -377,6 +446,130 @@
     position: absolute;
     z-index: 4;
     pointer-events: none;
+  }
+
+  /* Rainure des jauges (XP, succès, séances) */
+  .track {
+    background: rgb(var(--track));
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.9);
+  }
+
+  /* ==========================================
+     TITRE AU PORTEUR : la peau claire de l'écran de jeu
+     Les matières de la salle (noyer, moulures, verre) deviennent des cartes
+     de papier à double filet gravé ; le laiton reste en détail.
+     ========================================== */
+
+  .titre {
+    --card-shadow: 0 1px 0 rgb(16 37 30 / 0.05), 0 8px 18px -10px rgb(16 37 30 / 0.35);
+    --card-rule: inset 0 0 0 3px rgb(var(--c-ink-2)), inset 0 0 0 4px rgb(16 37 30 / 0.1);
+  }
+  .titre .track {
+    box-shadow: inset 0 1px 1px rgb(16 37 30 / 0.15);
+  }
+
+  /* Cadres : plus de moulure, une carte à double filet */
+  .titre .frame-tool,
+  .titre .frame-mirror,
+  .titre .frame-mirror-wood,
+  .titre .frame-mirror-fillet {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 4px;
+  }
+  .titre .wood,
+  .titre .frame-mirror-glass {
+    color: rgb(var(--c-paper));
+    background: rgb(var(--c-ink-2));
+    border: 1px solid rgb(var(--c-wood-edge));
+    border-radius: 4px;
+    box-shadow: var(--card-shadow), var(--card-rule);
+  }
+  .titre .frame-tool > .wood {
+    outline: none;
+  }
+  .titre .ornament {
+    display: none;
+  }
+
+  /* Écran d'instrument : un cartouche en creux ; les tambours deviennent des chiffres */
+  .titre .glass {
+    border: 1px solid rgb(var(--c-wood-edge));
+    background: rgb(var(--c-ink));
+    box-shadow: inset 0 1px 2px rgb(16 37 30 / 0.12);
+  }
+  .titre .drum {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: rgb(var(--c-paper));
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Plaque : étiquette d'encre, sans vis */
+  .titre .plate {
+    padding: 0.3rem 0.8rem;
+    border-radius: 3px;
+    background: rgb(var(--c-paper));
+    color: rgb(var(--c-ink-2));
+    text-shadow: none;
+    box-shadow: none;
+  }
+  .titre .plate::before,
+  .titre .plate::after {
+    display: none;
+  }
+
+  /* Boutons : aplats gravés (filet intérieur), enfoncement d'un pixel */
+  .titre .enamel {
+    border-radius: 4px;
+    border-color: transparent;
+    color: rgb(var(--c-ink-2));
+    text-shadow: none;
+  }
+  .titre .enamel:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .titre .enamel-green,
+  .titre .enamel-green:active:not(:disabled) {
+    background: rgb(var(--c-gain-deep));
+    box-shadow: inset 0 0 0 2px rgb(var(--c-gain-deep)), inset 0 0 0 3px rgb(247 249 244 / 0.35), var(--card-shadow);
+  }
+  .titre .enamel-red,
+  .titre .enamel-red:active:not(:disabled) {
+    background: rgb(var(--c-loss-deep));
+    box-shadow: inset 0 0 0 2px rgb(var(--c-loss-deep)), inset 0 0 0 3px rgb(247 249 244 / 0.35), var(--card-shadow);
+  }
+  .titre .enamel-brass,
+  .titre .enamel-brass:active:not(:disabled) {
+    color: rgb(var(--c-ink-2));
+    background: rgb(var(--c-paper));
+    box-shadow: inset 0 0 0 2px rgb(var(--c-paper)), inset 0 0 0 3px rgb(var(--c-brass-shine) / 0.6), var(--card-shadow);
+  }
+
+  /* Cartes du site posées dans le jeu */
+  .titre .ledger,
+  .titre .panel {
+    border-color: rgb(var(--c-wood-edge));
+    background: rgb(var(--c-ink-2));
+    box-shadow: var(--card-shadow), var(--card-rule);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .titre .certificate {
+    background: rgb(var(--c-ink-2));
+    outline-color: rgb(var(--c-brass) / 0.3);
+  }
+  .titre .ivory {
+    box-shadow: inset 0 1px 0 #fffdf6, 0 1px 2px rgb(16 37 30 / 0.2);
+  }
+  .titre .newsprint {
+    box-shadow: inset 0 1px 0 #fffdf6, var(--card-shadow);
+  }
+  .titre .stamp {
+    mix-blend-mode: multiply;
   }
 }
 

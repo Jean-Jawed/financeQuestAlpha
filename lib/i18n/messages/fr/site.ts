@@ -330,6 +330,10 @@ export const site = {
         a: 'Parce qu’on avance à son rythme : une séance par clic, au lieu d’attendre le lendemain. On peut aussi s’entraîner sur des périodes très différentes. Et comme le jeu ne montre jamais le jour suivant, on décide dans les mêmes conditions qu’un investisseur de l’époque.',
       },
       {
+        q: 'Comment sait-on ce qui se passe dans le monde pendant la partie ?',
+        a: 'Par « Les Nouvelles du monde », le journal de la partie. À chaque séance, il publie les vraies nouvelles du jour (banques centrales, crises, élections, résultats d’entreprises…), telles qu’elles sont parues à l’époque. Il ne dévoile jamais la suite : comme un investisseur de l’époque, vous lisez la nouvelle et vous décidez. Les jours de grande nouvelle, une édition spéciale s’ouvre d’elle-même.',
+      },
+      {
         q: 'Comment se déroule une partie ?',
         a: 'Vous choisissez un scénario, une date de départ et une devise de jeu, puis vous recevez votre capital. Vous passez des ordres d’achat, de vente ou de vente à découvert, exécutés au cours de clôture du jour. Quand vous êtes prêt, vous clôturez la séance : les cours du jour de bourse suivant tombent et votre portefeuille est réévalué. Après 20 séances, vous pouvez prendre votre retraite : vos positions sont soldées et votre résultat est figé.',
       },

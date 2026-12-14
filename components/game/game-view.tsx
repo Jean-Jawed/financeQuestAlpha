@@ -1,14 +1,17 @@
 /**
  * PASTFOLIO - COMPONENT: GameView
- * La partie, « salle des machines » (docs/reviewOct2026/phase3/03_refonte_da.md)
+ * La partie, charte « Titre au porteur » (.titre, app/globals.css) : papier de titre
+ * clair, encre vert-noir, filets gravés. Le site autour reste dans la salle sombre ;
+ * son en-tête et son pied s'effacent, l'en-tête de partie (GameTopBar) en tient lieu.
  *
- * Bureau (1024 px et plus) : la manchette des Nouvelles du monde (à la place de
- * l'en-tête de partie, ramené à une ligne) ; fiche du joueur, compteur de valeur et
- * pupitre de séance ; puis carnet de cotes, l'actif choisi (courbe en cadre miroir et
- * guichet posé) et le portefeuille ; enfin journal du marché et livre d'ordres.
- * Téléphone : bandeau collant (médaillon, XP, valeur), onglets en plaques (dont le
- * Journal, ouvert seul après une séance qui fait la une),
- * barre d'action en bas (passer un ordre, séance suivante), ticket en tiroir.
+ * Bureau (1024 px et plus) : en-tête de partie, manchette des Nouvelles du monde ;
+ * fiche du joueur, compteur de valeur et pupitre de séance ; puis carnet de cotes,
+ * l'actif choisi (courbe et guichet posé) et le portefeuille ; enfin mouvements du
+ * marché et livre d'ordres.
+ * Téléphone : en-tête de partie, valeur du joueur et bandeau des nouvelles, collés en
+ * haut ; quatre onglets (Portefeuille, Carnet, Marché, Groupe) ; barre d'action en bas
+ * (passer un ordre, séance suivante). Une valeur touchée ouvre sa fiche en tiroir
+ * (courbe et ordre) ; le bandeau ouvre le journal, seul après une séance qui fait la une.
  *
  * Partie de groupe : panneau du groupe et, en tempo synchronisé, séance commune.
  */
@@ -17,7 +20,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { LoadingPage } from '@/components/ui/loading-spinner';
 import { PositionsPanel } from '@/components/game/positions-panel';
 import { MedalOverlay } from '@/components/game/achievement-medal';
@@ -37,13 +39,13 @@ import { EndControls } from '@/components/game/end-controls';
 import { GameSummary } from '@/components/game/game-summary';
 import { GroupPanel } from '@/components/groups/group-panel';
 import { GuidedTour, type TourStepId } from '@/components/tutorial/guided-tour';
-import { HelpMenu } from '@/components/tutorial/help-menu';
 import { FirstHint } from '@/components/tutorial/first-hint';
 import { useTutorial } from '@/lib/tutorial/store';
 import { Frame, Plate } from '@/components/machine/frame';
 import { EnamelButton, Gauge } from '@/components/machine/instruments';
-import { NewsBand, NewsStrip, type NewsView } from '@/components/news/news-band';
-import { NewsDrawer, NewsPaper, SpecialEdition } from '@/components/news/news-paper';
+import { NewsBand, NewsTicker, type NewsView } from '@/components/news/news-band';
+import { NewsDrawer, SpecialEdition } from '@/components/news/news-paper';
+import { GameTopBar } from '@/components/game/game-top-bar';
 import { useNewsEdition } from '@/components/news/use-news';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useToast } from '@/hooks/use-toast';
@@ -62,14 +64,14 @@ import type {
 import type { Transaction } from '@/types/database';
 import type { NewsAsset } from '@/lib/news/types';
 
-type MobileTab = 'chart' | 'positions' | 'book' | 'news' | 'market' | 'group';
+type MobileTab = 'portfolio' | 'book' | 'market' | 'group';
 
 /** Visite guidée sur téléphone : l'onglet à ouvrir pour chaque étape */
 const TOUR_TABS: Partial<Record<TourStepId, MobileTab>> = {
-  welcome: 'chart',
-  value: 'chart',
+  welcome: 'portfolio',
+  value: 'portfolio',
   book: 'book',
-  positions: 'positions',
+  positions: 'portfolio',
   journal: 'market',
 };
 
@@ -102,7 +104,7 @@ export function GameView({ gameId }: { gameId: string }) {
   // Devise de cotation de l'actif choisi : la courbe n'est pas convertie
   const [quoteCurrency, setQuoteCurrency] = useState<string | null>(null);
   const [ticketOpen, setTicketOpen] = useState(false);
-  const [tab, setTab] = useState<MobileTab>('chart');
+  const [tab, setTab] = useState<MobileTab>('portfolio');
   const signalTour = useTutorial((s) => s.signal);
 
   // Les Nouvelles du monde : comment la séance a avancé (séance, avance rapide) et d'où
@@ -182,6 +184,11 @@ export function GameView({ gameId }: { gameId: string }) {
 
   // Visite guidée sur téléphone : ouvrir l'onglet de l'étape, monter ou ranger le ticket
   function handleTourStep(id: TourStepId) {
+    // Les Nouvelles du monde : le journal ouvert d'office se range pour laisser voir le bandeau
+    if (id === 'news') {
+      setNewsView(null);
+      setSpecial(false);
+    }
     if (isDesktop) return;
     if (id === 'desk') {
       if (selection) setTicketOpen(true);
@@ -255,28 +262,25 @@ export function GameView({ gameId }: { gameId: string }) {
   const editionData = edition.data;
 
   // Nouvelle édition après une séance jouée : la manchette s'imprime ; un jour de une,
-  // l'édition spéciale tombe (bureau) ou l'onglet Journal s'ouvre (téléphone)
+  // l'édition spéciale tombe (bureau) ou le journal s'ouvre (téléphone)
   useEffect(() => {
     if (!editionData || !advance || editionData.date === advance.from) return;
     setFreshDate(editionData.date);
     if (advance.kind === 'session' && editionData.items[0]?.importance === 3) {
-      if (isDesktop) setSpecial(true);
-      else setTab('news');
+      if (isDesktop) {
+        setSpecial(true);
+      } else {
+        setPaperView('today');
+        setNewsView('today');
+      }
     }
     setAdvance(null);
   }, [editionData, advance, isDesktop]);
 
-  // Téléphone : journal ouvert, la pastille et le bandeau s'effacent pour cette séance
+  // Journal ouvert : la pastille du bandeau s'efface pour cette séance
   useEffect(() => {
-    if (tab === 'news' && game?.currentDate) setNewsSeen(game.currentDate);
-  }, [tab, game?.currentDate]);
-
-  // Téléphone : l'onglet ouvert d'office (journal, visite guidée) reste visible dans la barre d'onglets
-  useEffect(() => {
-    document
-      .querySelector(`[data-tab="${tab}"]`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-  }, [tab]);
+    if (newsView && game?.currentDate) setNewsSeen(game.currentDate);
+  }, [newsView, game?.currentDate]);
 
   // Devise de cotation de l'actif choisi
   const selectedSymbol = selection?.asset.symbol;
@@ -296,7 +300,11 @@ export function GameView({ gameId }: { gameId: string }) {
   }, [selectedSymbol, currentDate, gameCurrency]);
 
   if (loading) {
-    return <LoadingPage />;
+    return (
+      <div data-modal-root className="titre min-h-screen">
+        <LoadingPage />
+      </div>
+    );
   }
 
   if (!game || !portfolio) {
@@ -328,15 +336,28 @@ export function GameView({ gameId }: { gameId: string }) {
     ) : null;
 
   // Partie terminée : le bilan, puis le livre d'ordres
+  const topBar = (layout: 'desk' | 'mobile', details?: React.ReactNode) => (
+    <GameTopBar
+      layout={layout}
+      scenarioName={scenarioName}
+      currentDate={game.currentDate}
+      session={game.sessionsPlayed + 1}
+      details={details}
+    />
+  );
+
   if (game.status === 'completed') {
     return (
-      <div className="container mx-auto space-y-10 px-4 py-10">
-        <GameSummary state={{ game, portfolio, holdings, recentTransactions: transactions, summary }} />
-        {game.groupId && <div className="mx-auto max-w-3xl">{groupPanel(false)}</div>}
-        <div className="mx-auto max-w-3xl">
-          <TransactionHistory transactions={transactions} currency={game.currency} />
+      <div data-modal-root className="titre min-h-screen">
+        {topBar(isDesktop ? 'desk' : 'mobile')}
+        <div className="container mx-auto space-y-10 px-4 py-10">
+          <GameSummary state={{ game, portfolio, holdings, recentTransactions: transactions, summary }} />
+          {game.groupId && <div className="mx-auto max-w-3xl">{groupPanel(false)}</div>}
+          <div className="mx-auto max-w-3xl">
+            <TransactionHistory transactions={transactions} currency={game.currency} />
+          </div>
+          <MedalOverlay />
         </div>
-        <MedalOverlay />
       </div>
     );
   }
@@ -527,19 +548,10 @@ export function GameView({ gameId }: { gameId: string }) {
     <EndControls gameId={game.id} sessionsPlayed={game.sessionsPlayed} inGroup={Boolean(game.groupId)} onEnded={handleActionDone} />
   );
 
+  // Téléphone, en bas de chaque onglet : la fiche de la partie
   const meta = (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <Link href={href('/dashboard')} className="label transition-colors hover:text-paper">
-          {m.game.back}
-        </Link>
-        <div className="mt-1 flex items-center gap-3">
-          <h1 className="font-display text-2xl font-semibold text-paper md:text-3xl">
-            {fmt(m.game.openedOn, { date: f.date(game.startDate) })}
-          </h1>
-          {isDesktop && <HelpMenu withLabel />}
-        </div>
-      </div>
+    <header className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
+      <h1 className="font-display text-xl font-semibold text-paper">{fmt(m.game.openedOn, { date: f.date(game.startDate) })}</h1>
       <dl className="flex flex-wrap gap-5 text-right">
         <div>
           <dt className="label text-[10px]">{m.scenarios.label}</dt>
@@ -575,46 +587,40 @@ export function GameView({ gameId }: { gameId: string }) {
     onSelectAsset: selectFromNews,
   };
 
-  // En-tête de partie du bureau : une seule ligne, la manchette prend la place libérée
-  const metaLine = (
-    <header className="flex flex-wrap items-center gap-x-5 gap-y-1">
-      <Link href={href('/dashboard')} className="label transition-colors hover:text-paper">
-        {m.game.back}
-      </Link>
-      <h1 className="font-display text-lg font-semibold text-paper">{fmt(m.game.openedOn, { date: f.date(game.startDate) })}</h1>
-      <HelpMenu withLabel />
-      <dl className="ml-auto flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
-        {[
-          [m.scenarios.label, scenarioName, 'font-display'],
-          [m.game.serial, fmt(m.game.serialValue, { serial }), 'num'],
-          [m.game.currency, game.currency, 'num'],
-          [m.game.fees, f.percent(game.settings.transaction_fees, 2, false), 'num'],
-        ].map(([label, value, font]) => (
-          <div key={label} className="flex items-baseline gap-1.5">
-            <dt className="label text-[10px]">{label}</dt>
-            <dd className={cn(font, 'text-paper')}>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </header>
+  // En-tête de partie du bureau : la fiche de la partie à droite du scénario
+  const deskDetails = (
+    <dl className="hidden items-baseline gap-x-5 text-sm xl:flex">
+      {[
+        [m.game.serial, fmt(m.game.serialValue, { serial })],
+        [m.game.currency, game.currency],
+        [m.game.fees, f.percent(game.settings.transaction_fees, 2, false)],
+      ].map(([label, value]) => (
+        <div key={label} className="flex items-baseline gap-1.5">
+          <dt className="label text-[10px]">{label}</dt>
+          <dd className="num text-paper">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 
   // ---------- Bureau ----------
 
   if (isDesktop) {
     return (
-      <div>
+      <div data-modal-root className="titre min-h-screen">
+        <div className="sticky top-0 z-40">{topBar('desk', deskDetails)}</div>
         {tickerItems.length >= 3 && <TickerTape items={tickerItems} />}
 
         <div className="container mx-auto space-y-6 px-4 py-6">
-          {metaLine}
-          <NewsBand
-            edition={editionData}
-            error={edition.error}
-            session={game.sessionsPlayed + 1}
-            fresh={freshDate === game.currentDate}
-            onOpen={openNews}
-          />
+          <div data-tour="news" className="contents">
+            <NewsBand
+              edition={editionData}
+              error={edition.error}
+              session={game.sessionsPlayed + 1}
+              fresh={freshDate === game.currentDate}
+              onOpen={openNews}
+            />
+          </div>
           {marginCall}
 
           <section className="grid grid-cols-[minmax(0,42fr)_minmax(0,46fr)_minmax(0,48fr)] items-stretch gap-5">
@@ -675,14 +681,15 @@ export function GameView({ gameId }: { gameId: string }) {
 
   // ---------- Téléphone et petite tablette ----------
 
-  const tabs: MobileTab[] = ['chart', 'positions', 'book', 'news', 'market', ...(game.groupId ? (['group'] as const) : [])];
+  const tabs: MobileTab[] = ['portfolio', 'book', 'market', ...(game.groupId ? (['group'] as const) : [])];
   const up = (session?.change ?? 0) >= 0;
 
   return (
-    <div className="pb-28">
-      {/* Bandeau collant : le joueur et sa valeur */}
-      <div data-tour="value" className="wood sticky top-16 z-30 border-b-2 border-brass-deep shadow-[0_6px_14px_rgba(0,0,0,0.5)]">
-        <div className="flex items-center gap-3 px-4 py-2.5">
+    <div data-modal-root className="titre min-h-screen pb-28">
+      {/* Collés en haut : la partie, le joueur et sa valeur, les nouvelles */}
+      <div className="sticky top-0 z-30 shadow-[0_6px_14px_rgb(16_37_30/0.18)]">
+        {topBar('mobile')}
+        <div data-tour="value" className="salle flex items-center gap-3 border-b border-brass-deep/60 bg-ink-2 px-3 py-2">
           <PlayerPlate compact achievements={game.achievementsUnlocked} sessions={game.sessionsPlayed} className="flex-1" />
           <div className="shrink-0 text-right">
             <p className="num text-lg font-semibold text-paper">{f.currency(portfolio.totalValue, game.currency)}</p>
@@ -692,18 +699,14 @@ export function GameView({ gameId }: { gameId: string }) {
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-black/30 px-4 py-1">
-          <span className="w-6" aria-hidden />
-          <p className="num text-center text-xs text-paper-dim">
-            {f.date(game.currentDate)} · {fmt(t.session, { count: game.sessionsPlayed })}
-          </p>
-          <HelpMenu className="h-6 w-6 text-sm" />
+        <div data-tour="news">
+          <NewsTicker edition={editionData} unseen={newsUnseen} onOpen={() => openNews('today')} />
         </div>
       </div>
 
-      {/* Onglets en plaques */}
-      <nav aria-label={t.tabsLabel} className="flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map((id) => (
+      {/* Onglets : un sélecteur d'encre, quatre sections au plus */}
+      <nav aria-label={t.tabsLabel} className="flex px-4 pb-1 pt-3">
+        {tabs.map((id, index) => (
           <button
             key={id}
             type="button"
@@ -711,34 +714,21 @@ export function GameView({ gameId }: { gameId: string }) {
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={cn(
-              'relative flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded px-4 leading-tight',
-              tab === id ? 'plate' : 'border border-wood-edge bg-black/20 text-paper-dim'
+              'min-h-[40px] min-w-0 flex-1 truncate border border-paper px-1 font-label text-xs font-semibold uppercase tracking-label transition-colors',
+              index > 0 && 'border-l-0',
+              index === 0 && 'rounded-l',
+              index === tabs.length - 1 && 'rounded-r',
+              tab === id ? 'bg-paper text-ink-2' : 'bg-ink-2 text-paper hover:bg-ink-3'
             )}
           >
-            <span className="font-label text-xs font-semibold uppercase tracking-label">{t.tabs[id]}</span>
-            <span className="text-[10px] normal-case opacity-75">{t.tabHints[id]}</span>
-            {id === 'news' && tab !== 'news' && newsUnseen && (
-              <span
-                key={game.currentDate}
-                className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] animate-stamp place-items-center rounded-full bg-loss-deep px-1 font-label text-[11px] font-bold text-[#fff3e6] shadow-[0_0_0_2px_theme(colors.ink.DEFAULT)]"
-              >
-                {newsItems.length}
-              </span>
-            )}
+            {t.tabs[id]}
           </button>
         ))}
       </nav>
 
-      <div className="space-y-6 px-4">
+      <div className="space-y-6 px-4 pt-3">
         {marginCall}
-        {tab !== 'news' && newsUnseen && <NewsStrip item={newsItems[0]} onOpen={() => setTab('news')} />}
-        {tab === 'chart' && (
-          <>
-            {chart}
-            <NextAchievement gameId={game.id} currency={game.currency} refreshKey={refreshKey} />
-          </>
-        )}
-        {tab === 'positions' && (
+        {tab === 'portfolio' && (
           <>
             <ValueCounter compact portfolio={portfolio} session={session} currency={game.currency} rollKey={game.currentDate} />
             <Frame className="flex items-center justify-between gap-4 p-4">
@@ -749,15 +739,11 @@ export function GameView({ gameId }: { gameId: string }) {
               <Gauge value={cashShare} label={t.cashShare} size={84} />
             </Frame>
             {positions}
+            <NextAchievement gameId={game.id} currency={game.currency} refreshKey={refreshKey} />
             {endControls}
           </>
         )}
         {tab === 'book' && book}
-        {tab === 'news' && (
-          <div className="newsprint rounded-md px-3.5 py-4">
-            <NewsPaper {...paperProps} view="today" onView={() => undefined} compact />
-          </div>
-        )}
         {tab === 'market' && (
           <>
             {journal}
@@ -769,7 +755,10 @@ export function GameView({ gameId }: { gameId: string }) {
       </div>
 
       {/* Barre d'action : les deux gestes du jeu sous le pouce */}
-      <div data-tour="session" className="wood fixed inset-x-0 bottom-0 z-40 border-t-2 border-brass-deep px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_16px_rgba(0,0,0,0.55)]">
+      <div
+        data-tour="session"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-wood-edge bg-ink-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-6px_16px_rgb(16_37_30/0.12)]"
+      >
         <div className="mx-auto flex max-w-xl gap-3">
           <EnamelButton
             data-tour="order-button"
@@ -785,6 +774,7 @@ export function GameView({ gameId }: { gameId: string }) {
       </div>
 
       {ticketOpen && ticket(false)}
+      {newsView && <NewsDrawer {...paperProps} view={paperView} onView={setPaperView} onClose={() => setNewsView(null)} />}
       <MedalOverlay />
       {tour}
     </div>

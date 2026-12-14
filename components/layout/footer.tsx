@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { GuillocheBand } from '@/components/brand/guilloche';
 import { InstallFooterLine } from '@/components/pwa/install';
 import { useI18n } from '@/lib/i18n/client';
+import { isGameRoute, stripLocale } from '@/lib/i18n/paths';
+import { usePathname } from 'next/navigation';
 
 const FOOTER_LINKS = [
   { path: '/about', key: 'game' },
@@ -19,6 +21,10 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   const { m, href } = useI18n();
+  const pathname = stripLocale(usePathname());
+
+  // En partie : pas de pied de page, on reste dans le jeu
+  if (isGameRoute(pathname)) return null;
 
   return (
     <footer className="mt-auto">

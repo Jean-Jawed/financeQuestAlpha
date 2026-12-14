@@ -331,6 +331,10 @@ export const site: SiteMessages = {
         a: 'Because you move at your own pace: one session per click, instead of waiting for the next day. You can also practise on very different periods. And since the game never shows the next day, you decide under the same conditions as an investor at the time.',
       },
       {
+        q: 'How do I know what is happening in the world during the game?',
+        a: 'Through “News of the World”, the game’s newspaper. At every session it publishes the real news of the day (central banks, crises, elections, company results…), as it came out at the time. It never gives away what comes next: like an investor of the time, you read the news and decide. On days of major news, a special edition opens by itself.',
+      },
+      {
         q: 'How does a game work?',
         a: 'You pick a scenario, a starting date and a game currency, then receive your capital. You place buy, sell or short-sell orders, executed at the day’s closing price. When you are ready, you close the session: the prices of the next trading day come in and your portfolio is revalued. After 20 sessions, you can retire: your positions are closed and your result is locked in.',
       },

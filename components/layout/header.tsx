@@ -13,7 +13,7 @@ import { Logo } from '@/components/brand/logo';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { SoundToggle } from '@/components/layout/sound-toggle';
 import { useI18n } from '@/lib/i18n/client';
-import { stripLocale } from '@/lib/i18n/paths';
+import { isGameRoute, stripLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils/cn';
 import { MobileNav } from './mobile-nav';
 import { PlayerAvatar } from '@/components/profile/player-avatar';
@@ -40,6 +40,9 @@ export function Header() {
   const pathname = stripLocale(usePathname());
   const { user, loading, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // En partie : l'écran de jeu a son propre en-tête (components/game/game-top-bar.tsx)
+  if (isGameRoute(pathname)) return null;
 
   return (
     <>

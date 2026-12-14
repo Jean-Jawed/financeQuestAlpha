@@ -292,7 +292,9 @@ function ContinueCard({ game, group, dataEnd, now }: { game: GameWithStats; grou
   const ret = roundedReturn(game);
   const up = ret >= 0;
 
+  // La partie à reprendre est déjà un titre clair : le seuil entre la salle et l'écran de jeu
   return (
+    <div className="titre contents">
     <article className="ledger group relative flex flex-col overflow-hidden sm:flex-row">
       <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden sm:aspect-auto sm:w-[42%]">
         <Image
@@ -341,6 +343,7 @@ function ContinueCard({ game, group, dataEnd, now }: { game: GameWithStats; grou
         </Link>
       </div>
     </article>
+    </div>
   );
 }
 

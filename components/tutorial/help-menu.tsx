@@ -1,7 +1,7 @@
 /**
  * PASTFOLIO - COMPONENT: HelpMenu
- * Bouton « ? » de la partie : relancer la visite guidée, lexique des mots du
- * jeu, lien vers la FAQ
+ * Bouton « ? » de la partie : relancer la visite guidée, réglages (sons, langue :
+ * le menu du site n'est pas affiché en partie), lexique des mots du jeu, lien vers la FAQ
  */
 
 'use client';
@@ -13,6 +13,8 @@ import { EnamelButton } from '@/components/machine/instruments';
 import { useI18n } from '@/lib/i18n/client';
 import { useTutorial } from '@/lib/tutorial/store';
 import { cn } from '@/lib/utils/cn';
+import { LanguageSwitcher } from '@/components/layout/language-switcher';
+import { SoundToggle } from '@/components/layout/sound-toggle';
 
 /**
  * @param withLabel - « ? Aide » en plaque (bureau) ; sinon pastille « ? » seule
@@ -50,6 +52,8 @@ export function HelpMenu({ className, withLabel = false }: { className?: string;
         )}
       </button>
 
+      {/* La fenêtre s'ouvre dans la peau de l'écran de jeu, même depuis l'en-tête sombre */}
+      <div className="titre contents">
       <Modal isOpen={open} onClose={() => setOpen(false)} title={t.help.title} size="lg">
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-ink/40 p-4">
@@ -69,6 +73,22 @@ export function HelpMenu({ className, withLabel = false }: { className?: string;
             </EnamelButton>
           </div>
 
+          <section aria-labelledby="help-settings">
+            <h3 id="help-settings" className="label mb-1 text-brass">
+              {t.help.settings}
+            </h3>
+            <div className="divide-y divide-line">
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <span className="text-paper">{t.help.sound}</span>
+                <SoundToggle withLabel />
+              </div>
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <span className="text-paper">{t.help.language}</span>
+                <LanguageSwitcher />
+              </div>
+            </div>
+          </section>
+
           <section aria-labelledby="help-lexicon">
             <h3 id="help-lexicon" className="label mb-3 text-brass">
               {t.help.lexicon}
@@ -83,11 +103,12 @@ export function HelpMenu({ className, withLabel = false }: { className?: string;
             </dl>
           </section>
 
-          <Link href={href('/faq')} className="inline-block text-sm text-brass underline-offset-4 hover:underline">
+          <Link href={href('/faq')} target="_blank" rel="noopener" className="inline-block text-sm text-brass underline-offset-4 hover:underline">
             {t.help.faq} →
           </Link>
         </div>
       </Modal>
+      </div>
     </>
   );
 }

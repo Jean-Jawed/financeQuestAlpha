@@ -39,6 +39,11 @@ export function stripLocale(pathname: string): string {
   return rest === '' ? '/' : rest;
 }
 
+/** Écran d'une partie (chemin sans langue) : en-tête et pied du site s'effacent */
+export function isGameRoute(pathname: string): boolean {
+  return /^\/game\/[^/]+\/?$/.test(pathname);
+}
+
 /**
  * Même page dans une autre langue
  */

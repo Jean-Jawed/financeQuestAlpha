@@ -2,7 +2,7 @@
  * PASTFOLIO - COMPONENTS: installation de l'application
  * - PwaStarter : écoute l'invite d'installation et enregistre le service worker
  * - InstallTelegram : télégramme en tête de la page d'accueil
- * - InstallCard : « le guichet de poche », au tableau de bord
+ * - InstallChip : étiquette de la rangée « À faire » du tableau de bord
  * - InstallFooterLine : une ligne en pied de toutes les pages
  * Rien ne s'affiche si l'appli est déjà installée ou si le navigateur ne sait pas l'installer.
  */
@@ -10,6 +10,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import Link from 'next/link';
 import { EnamelButton } from '@/components/machine/instruments';
 import { Modal } from '@/components/ui/modal';
 import { useToast } from '@/hooks/use-toast';
@@ -164,8 +165,11 @@ export function InstallTelegram({ className }: { className?: string }) {
   );
 }
 
-/** Tableau de bord : « le guichet de poche » */
-export function InstallCard() {
+/**
+ * Tableau de bord : une étiquette d'une ligne dans la rangée « À faire »,
+ * pour que les parties restent en haut de l'écran
+ */
+export function InstallChip() {
   const { m } = useI18n();
   const t = m.pwa.card;
   const mode = useInstallMode();
@@ -176,28 +180,70 @@ export function InstallCard() {
 
   return (
     <>
-      <aside className="ledger flex flex-col items-center gap-5 overflow-hidden p-5 text-center sm:flex-row sm:p-6 sm:text-left">
-        <PocketPhone className="h-24 w-auto shrink-0 drop-shadow-[0_6px_8px_rgba(0,0,0,0.6)] motion-safe:animate-rise" />
-        <div className="min-w-0 flex-1">
-          <p className="label text-brass-bright">{t.eyebrow}</p>
-          <p className="mt-1 font-display text-xl font-semibold text-paper sm:text-2xl">{t.title}</p>
-          <p className="mt-2 text-sm text-paper-dim">{t.text}</p>
-        </div>
-        <div className="flex shrink-0 flex-col items-center gap-2">
-          <EnamelButton tone="brass" onClick={install}>
-            {t.cta}
-          </EnamelButton>
-          <button
-            type="button"
-            onClick={dismiss}
-            className="font-label text-xs font-semibold uppercase tracking-label text-paper-dim transition-colors hover:text-paper"
-          >
-            {t.later}
-          </button>
-        </div>
-      </aside>
+      <TodoChip
+        icon={<PocketPhone className="h-9 w-auto" />}
+        title={t.chipTitle}
+        text={t.chipText}
+        onAction={install}
+        onDismiss={dismiss}
+        dismissLabel={t.later}
+      />
       {guide}
     </>
+  );
+}
+
+/** Étiquette de la rangée « À faire » du tableau de bord (installation, carte d'agent) */
+export function TodoChip({
+  icon,
+  title,
+  text,
+  onAction,
+  href,
+  onDismiss,
+  dismissLabel,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  onAction?: () => void;
+  /** Lien plutôt qu'action */
+  href?: string;
+  onDismiss: () => void;
+  dismissLabel: string;
+}) {
+  const body = (
+    <>
+      <span className="shrink-0">{icon}</span>
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate font-display text-base font-semibold text-paper group-hover:text-brass-bright">{title}</span>
+        <span className="block truncate text-xs text-paper-dim">{text}</span>
+      </span>
+    </>
+  );
+  const main = 'group flex min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left';
+
+  return (
+    <div className="ledger flex min-w-0 flex-1 items-center gap-1 rounded-lg pr-1 sm:max-w-sm sm:flex-none sm:basis-72">
+      {href ? (
+        <Link href={href} className={main}>
+          {body}
+        </Link>
+      ) : (
+        <button type="button" onClick={onAction} className={main}>
+          {body}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label={dismissLabel}
+        title={dismissLabel}
+        className="flex h-9 w-9 shrink-0 items-center justify-center text-lg leading-none text-paper-dim transition-colors hover:text-paper"
+      >
+        ×
+      </button>
+    </div>
   );
 }
 

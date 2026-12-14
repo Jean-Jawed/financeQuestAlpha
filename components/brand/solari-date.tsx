@@ -14,7 +14,7 @@ function Flap({ value, className }: { value: string; className?: string }) {
       // key = valeur : React remonte le volet, l'animation rejoue
       key={value}
       className={cn(
-        'relative inline-flex animate-flip-in items-center justify-center rounded-sm border border-black/60 bg-[#0A1512] px-2 py-1 font-label font-bold text-paper shadow-[inset_0_-1px_0_rgb(239_230_210/0.06)] [transform-origin:50%_0]',
+        'salle relative inline-flex animate-flip-in items-center justify-center rounded-sm border border-black/60 bg-[#0A1512] px-2 py-1 font-label font-bold text-paper shadow-[inset_0_-1px_0_rgb(239_230_210/0.06)] [transform-origin:50%_0]',
         className
       )}
     >

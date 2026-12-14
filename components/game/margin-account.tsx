@@ -89,7 +89,7 @@ export function MarginAccount({ portfolio, currency, className }: { portfolio: P
           <span className="text-paper-dim">{t.ratio}</span>
           <span className={cn('num font-semibold', ratioTone(ratio))}>{percent(ratio)}</span>
         </div>
-        <div className="relative mt-1 h-2 overflow-hidden rounded-full bg-[#120C16] shadow-[inset_0_1px_2px_rgba(0,0,0,0.9)]">
+        <div className="relative mt-1 h-2 overflow-hidden rounded-full track">
           <div
             className={cn('h-full rounded-full transition-[width] duration-700', ratio < MARGIN_WARNING_RATIO ? 'bg-loss' : ratio < SHORT_MARGIN_RATIO ? 'bg-brass' : 'bg-gain')}
             style={{ width: scale(ratio) }}

@@ -1,6 +1,8 @@
 /**
  * PASTFOLIO - LES NOUVELLES DU MONDE : la manchette (bureau) et le bandeau (téléphone)
  *
+ * Téléphone : NewsTicker, bandeau fin et permanent sous la valeur du joueur.
+ *
  * Manchette : bande de papier toujours à la même place, en tête de l'écran de jeu.
  * Elle s'imprime à chaque nouvelle séance ; un jour sans nouvelle, elle se fait
  * discrète (plus basse, sans image) mais ne disparaît pas : la mise en page ne
@@ -9,6 +11,7 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n/client';
 import { newsImageUrl } from '@/lib/news/images';
 import { cn } from '@/lib/utils/cn';
@@ -160,23 +163,71 @@ function ReadButton({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-/** Téléphone : rappel de la une en tête des autres onglets, tant que le journal n'a pas été ouvert */
-export function NewsStrip({ item, onOpen }: { item: NewsItem; onOpen: () => void }) {
-  const { m } = useI18n();
+/**
+ * Téléphone : bandeau permanent sous la valeur du joueur. La dernière nouvelle en date ;
+ * plusieurs nouvelles du jour défilent (toutes les 6 s, à l'arrêt au survol ou au focus) ;
+ * un jour sans nouvelle, la dernière édition en grisé. Une pastille tant que le journal
+ * de la séance n'a pas été ouvert.
+ */
+export function NewsTicker({ edition, unseen, onOpen }: { edition: NewsEdition | null; unseen: boolean; onOpen: () => void }) {
+  const { m, fmt, locale } = useI18n();
+  const t = m.game.news;
   const kicker = useKicker();
+  const shortDate = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const items = edition?.items ?? [];
+  const count = items.length;
+
+  useEffect(() => setIndex(0), [edition?.date]);
+  useEffect(() => {
+    if (count < 2 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), 6000);
+    return () => window.clearInterval(timer);
+  }, [count, paused]);
+
+  const item = items[index % Math.max(count, 1)];
+  const last = !item ? edition?.last : null;
+
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="newsprint grid w-full grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-md p-2 text-left"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className="newsprint relative flex h-10 w-full items-center gap-2.5 overflow-hidden rounded-none border-x-0 border-t-0 pl-3 pr-2 text-left"
     >
-      <img src={newsImageUrl(item.image)} alt="" width={56} height={32} className="h-8 w-14 rounded-sm object-cover" />
-      <span className="min-w-0">
-        <span className="block font-label text-[10px] font-bold uppercase tracking-label text-loss-deep">
-          {kicker(item)} · {m.game.news.name}
+      {unseen && <span className="absolute left-1 top-1 h-2 w-2 rounded-full bg-loss-deep" aria-label={t.unread} />}
+      <span className="masthead shrink-0 border-r border-ivory-line pr-2.5 text-[13px] leading-none">
+        {t.tickerName}
+        <span className="num mt-0.5 block text-[9px] font-medium not-italic tracking-normal text-ivory-dim">
+          {item && edition ? shortDate(edition.date) : t.tickerNone}
         </span>
-        <span className="block font-display text-[13px] font-bold leading-tight">{item.title}</span>
       </span>
+      <span key={item?.id ?? 'none'} className="flex min-w-0 flex-1 items-baseline gap-2 motion-safe:animate-fade">
+        {!edition ? (
+          <span className="truncate font-display text-[13px] italic text-ivory-dim">{t.loading}</span>
+        ) : item ? (
+          <>
+            <span className={cn('shrink-0 font-label text-[10px] font-bold uppercase tracking-[0.12em]', item.importance === 3 ? 'text-loss-deep' : 'text-ivory-dim')}>
+              {kicker(item)}
+            </span>
+            <span className="truncate font-display text-[13px] font-semibold">{item.title}</span>
+          </>
+        ) : (
+          <>
+            <span className="shrink-0 font-label text-[10px] font-bold uppercase tracking-[0.12em] text-ivory-dim">
+              {last ? fmt(t.tickerLast, { date: shortDate(last.date) }) : t.noEdition}
+            </span>
+            <span className="truncate font-display text-[13px] italic text-ivory-dim">{last ? last.title : t.calm}</span>
+          </>
+        )}
+      </span>
+      {count > 1 && <span className="num shrink-0 text-[10px] text-ivory-dim">{(index % count) + 1}/{count}</span>}
+      <span className="shrink-0 text-base text-ivory-dim" aria-hidden>›</span>
     </button>
   );
 }

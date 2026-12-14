@@ -4,6 +4,9 @@
 // couleurs Tailwind par défaut (slate, cyan…) dans les composants.
 import type { Config } from 'tailwindcss';
 
+/** Couleur lue dans une variable de canaux RGB, opacité Tailwind comprise (bg-ink/80) */
+const c = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -12,45 +15,20 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Couleurs en variables (app/globals.css) : la salle (défaut, sombre) et,
+      // dans .titre, l'écran de jeu clair « Titre au porteur ». Ne pas utiliser les
+      // couleurs Tailwind par défaut dans les composants.
       colors: {
-        ink: {
-          DEFAULT: '#0F1D19', // fond : encre vert-noir des billets
-          2: '#162A24', // panneaux
-          3: '#1E3730', // surélevé, survol
-          4: '#28463D', // contrôles
-        },
+        ink: { DEFAULT: c('ink'), 2: c('ink-2'), 3: c('ink-3'), 4: c('ink-4') },
         line: {
-          DEFAULT: 'rgb(239 230 210 / 0.12)',
-          strong: 'rgb(239 230 210 / 0.24)',
+          DEFAULT: 'rgb(var(--c-paper) / 0.12)',
+          strong: 'rgb(var(--c-paper) / 0.24)',
         },
-        paper: {
-          DEFAULT: '#EFE6D2', // ivoire papier-titre
-          dim: '#A9A08C', // texte secondaire
-          faint: '#7D7665', // texte tertiaire (décoratif)
-          ink: '#1B2420', // texte sur carte ivoire
-        },
-        brass: {
-          DEFAULT: '#C9A45C', // laiton
-          bright: '#E3C47E',
-          deep: '#8E7034',
-          shine: '#F4D891', // arête éclairée des moulures
-          shadow: '#5A3F12', // gorge des moulures
-        },
-        gain: {
-          DEFAULT: '#5DAE80', // vert billet
-          deep: '#2E6B4C',
-        },
-        loss: {
-          DEFAULT: '#D9603F', // vermillon de tampon
-          deep: '#A8381F',
-        },
-        // Salle des machines (docs/reviewOct2026/phase3/03_refonte_da.md)
-        wood: {
-          dark: '#1E110A', // noyer : veines sombres
-          DEFAULT: '#3E2314',
-          light: '#603821',
-          edge: '#24150B', // bord des panneaux
-        },
+        paper: { DEFAULT: c('paper'), dim: c('paper-dim'), faint: c('paper-faint'), ink: c('paper-ink') },
+        brass: { DEFAULT: c('brass'), bright: c('brass-bright'), deep: c('brass-deep'), shine: c('brass-shine'), shadow: c('brass-shadow') },
+        gain: { DEFAULT: c('gain'), deep: c('gain-deep') },
+        loss: { DEFAULT: c('loss'), deep: c('loss-deep') },
+        wood: { dark: c('wood-dark'), DEFAULT: c('wood'), light: c('wood-light'), edge: c('wood-edge') },
         ivory: {
           DEFAULT: '#F2E8D2', // cartes nacrées
           deep: '#E3D6B8',
@@ -58,7 +36,7 @@ const config: Config = {
           ink: '#2A2014', // texte sur ivoire
           dim: '#6B5B3E',
         },
-        glass: '#0E1714', // écran d'instrument encastré
+        glass: c('glass'), // écran d'instrument encastré
         enamel: {
           green: '#2B7350',
           'green-light': '#3F9468',
@@ -66,11 +44,7 @@ const config: Config = {
           'red-light': '#B9503A',
         },
         // Expérience (niveaux, barre d'XP) : améthyste
-        xp: {
-          DEFAULT: '#A47CFF',
-          bright: '#C9B3FF',
-          deep: '#7C5CFF',
-        },
+        xp: { DEFAULT: c('xp'), bright: c('xp-bright'), deep: c('xp-deep') },
       },
       fontFamily: {
         display: ['var(--font-display)', 'Georgia', 'serif'],
