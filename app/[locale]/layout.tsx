@@ -4,7 +4,7 @@
  */
 
 import type { Metadata, Viewport } from 'next';
-import { Bodoni_Moda, Barlow_Condensed, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { I18nProvider } from '@/lib/i18n/client';
 import { LOCALES, type Locale } from '@/lib/i18n/config';
 import { getI18n, resolveLocale } from '@/lib/i18n/server';
@@ -18,34 +18,45 @@ import { wikidataThings } from '@/lib/wikidata';
 import { absoluteUrl, getSiteUrl, pageMetadata } from '@/lib/seo';
 import '../globals.css';
 
-// Polices auto-hébergées par next/font (pas de requête bloquante, pas de saut au chargement)
-const display = Bodoni_Moda({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  style: ['normal', 'italic'],
+// Polices dans le dépôt (app/fonts, sous-ensemble latin de Google Fonts) : le build ne
+// dépend plus de Google, dont les réponses ont déjà fait échouer next/font/google sur Vercel
+const display = localFont({
+  src: [
+    { path: '../fonts/bodoni-moda.woff2', weight: '500 800', style: 'normal' },
+    { path: '../fonts/bodoni-moda-italic.woff2', weight: '500 800', style: 'italic' },
+  ],
   variable: '--font-display',
   display: 'swap',
+  fallback: ['Georgia', 'serif'],
 });
 
-const label = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+const label = localFont({
+  src: [
+    { path: '../fonts/barlow-condensed-500.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/barlow-condensed-600.woff2', weight: '600', style: 'normal' },
+    { path: '../fonts/barlow-condensed-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-label',
   display: 'swap',
+  fallback: ['Arial Narrow', 'sans-serif'],
 });
 
-const sans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const sans = localFont({
+  src: [{ path: '../fonts/ibm-plex-sans.woff2', weight: '400 600', style: 'normal' }],
   variable: '--font-sans',
   display: 'swap',
+  fallback: ['system-ui', 'sans-serif'],
 });
 
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const mono = localFont({
+  src: [
+    { path: '../fonts/ibm-plex-mono-400.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/ibm-plex-mono-500.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/ibm-plex-mono-600.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-mono',
   display: 'swap',
+  fallback: ['ui-monospace', 'monospace'],
 });
 
 /** Les deux langues sont générées à la construction (pages publiques statiques) */
