@@ -40,15 +40,39 @@ const useXpStore = create<XpStore>((set) => ({
   remove: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
 }));
 
+/**
+ * XP gagnée sans rien faire d'autre qu'être là (séance close) : comptée, jamais affichée.
+ * Une annonce à chaque séance serait trop fréquente et sonnerait creux.
+ */
+const QUIET_KINDS = new Set(['session']);
+
 /** Afficher un gain d'XP (réponse d'une action) et mettre l'en-tête à jour */
 export function showXp(outcome: XpOutcome | null | undefined) {
   if (!outcome || outcome.gained <= 0) return;
-  useXpStore.getState().push(outcome);
 
   const auth = useAuthStore.getState();
   if (auth.user && auth.user.xpTotal < outcome.total) {
     auth.setUser({ ...auth.user, xpTotal: outcome.total });
   }
+
+  // Part silencieuse : la séance, et l'XP de repos qui la double
+  const quiet = outcome.lines.filter((line) => QUIET_KINDS.has(line.kind)).reduce((sum, line) => sum + line.xp, 0);
+  const quietRested = Math.min(outcome.rested, quiet);
+  const gained = outcome.gained - quiet - quietRested;
+  const leveledUp = outcome.level > outcome.levelBefore;
+  // Rien d'autre à annoncer : pas d'annonce (sauf une montée de niveau, qui se montre toujours)
+  if (gained <= 0 && !leveledUp) return;
+
+  useXpStore.getState().push(
+    leveledUp
+      ? outcome
+      : {
+          ...outcome,
+          gained,
+          rested: outcome.rested - quietRested,
+          lines: outcome.lines.filter((line) => !QUIET_KINDS.has(line.kind)),
+        }
+  );
 }
 
 // ==========================================

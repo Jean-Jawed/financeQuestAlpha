@@ -190,6 +190,45 @@ export function NewsTicker({ edition, unseen, onOpen }: { edition: NewsEdition |
   const item = items[index % Math.max(count, 1)];
   const last = !item ? edition?.last : null;
 
+  // Édition du jour pas encore lue : le bandeau s'agrandit et montre l'image, comme la
+  // manchette du bureau ; le journal ouvert, il redevient une ligne fine
+  if (unseen && item && edition) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        className="newsprint relative flex h-16 w-full items-center gap-3 overflow-hidden rounded-none border-x-0 border-t-0 pl-3 pr-2 text-left"
+      >
+        <span className="absolute left-1 top-1 z-10 h-2 w-2 rounded-full bg-loss-deep shadow-[0_0_0_2px_#f7efdd]" aria-label={t.unread} />
+        <span key={item.id} className="flex min-w-0 flex-1 items-center gap-3 motion-safe:animate-fade">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={newsImageUrl(item.image)}
+            alt=""
+            width={80}
+            height={45}
+            className="h-[45px] w-20 shrink-0 rounded-sm object-cover shadow-[0_0_0_1px_rgb(42_32_20/0.35)]"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline gap-1.5 font-label text-[10px] font-bold uppercase tracking-[0.12em]">
+              <span className={item.importance === 3 ? 'text-loss-deep' : 'text-ivory-dim'}>{kicker(item)}</span>
+              <span className="truncate font-medium text-ivory-dim">
+                · {t.tickerName} · {shortDate(edition.date)}
+              </span>
+            </span>
+            <span className="mt-0.5 line-clamp-2 font-display text-[13px] font-semibold leading-tight">{item.title}</span>
+          </span>
+        </span>
+        {count > 1 && <span className="num shrink-0 self-start pt-2 text-[10px] text-ivory-dim">{(index % count) + 1}/{count}</span>}
+        <span className="shrink-0 text-base text-ivory-dim" aria-hidden>›</span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
