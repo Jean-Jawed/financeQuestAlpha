@@ -65,10 +65,10 @@ const NAV: Array<{ anchor: string; key: 'rules' | 'scenarios' | 'groups' | 'cata
 
 /** Extrait de l'écran de jeu pour chaque règle, et sa couleur */
 const RULE_VISUALS: Array<{ image: string; width: number; height: number; enamel: Enamel }> = [
-  { image: '/landing/ui-seance.webp', width: 446, height: 192, enamel: 'green' },
-  { image: '/landing/ui-cote.webp', width: 308, height: 304, enamel: 'blue' },
-  { image: '/landing/ui-guichet.webp', width: 610, height: 148, enamel: 'red' },
-  { image: '/landing/ui-valeur.webp', width: 424, height: 172, enamel: 'amber' },
+  { image: '/landing/jeu-seance.webp', width: 427, height: 129, enamel: 'green' },
+  { image: '/landing/jeu-operations.webp', width: 610, height: 300, enamel: 'blue' },
+  { image: '/landing/jeu-guichet.webp', width: 587, height: 126, enamel: 'red' },
+  { image: '/landing/jeu-valeur.webp', width: 409, height: 129, enamel: 'amber' },
 ];
 
 /** Illustration et couleur de chaque scénario */

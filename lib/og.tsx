@@ -177,7 +177,7 @@ export async function renderHomeOgImage({ eyebrow, title, tagline, period, chips
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={screenshot} alt="" width={600} height={464} style={{ borderRadius: 5 }} />
+                <img src={screenshot} alt="" width={600} height={417} style={{ borderRadius: 5 }} />
               </div>
             </div>
           )}

@@ -11,7 +11,7 @@
 
 'use client';
 
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Rosette } from '@/components/brand/guilloche';
@@ -74,6 +74,33 @@ function BellIcon() {
       <line x1="60" y1="96" x2="60" y2="116" stroke="currentColor" strokeWidth="3" />
       <circle cx="60" cy="121" r="7" fill="currentColor" />
     </svg>
+  );
+}
+
+/**
+ * Capture de l'écran de jeu : version téléphone sous 1024 px (le seuil du jeu lui-même,
+ * game-view.tsx), version ordinateur au-dessus. Une seule image téléchargée.
+ * Captures : partie de démonstration au 9 novembre 2020 (annonce du vaccin Pfizer).
+ */
+function GameScreenshot({ alt }: { alt: string }) {
+  const common = { alt, fetchPriority: 'high' as const, loading: 'eager' as const };
+  const {
+    props: { srcSet: deskSrcSet },
+  } = getImageProps({ ...common, src: '/landing/ecran-jeu-bureau.webp', width: 1600, height: 1231, sizes: '55vw' });
+  const { props: mobile } = getImageProps({
+    ...common,
+    src: '/landing/ecran-jeu-mobile.webp',
+    width: 780,
+    height: 1688,
+    sizes: '(min-width: 640px) 19rem, 72vw',
+  });
+
+  return (
+    <picture>
+      <source media="(min-width: 1024px)" srcSet={deskSrcSet} sizes="55vw" width={1600} height={1231} />
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- art direction : alt fourni par getImageProps */}
+      <img {...mobile} className="block h-auto w-full rounded-[1.7rem] lg:rounded" />
+    </picture>
   );
 }
 
@@ -195,18 +222,10 @@ export function Hero(props: HeroProps) {
           </ul>
         </div>
 
-        {/* L'écran de jeu, et le tableau des séances */}
+        {/* L'écran de jeu tel que le visiteur le verra (téléphone ou ordinateur), et le tableau des séances */}
         <div className="relative mx-auto w-full max-w-2xl animate-rise-slow [animation-delay:400ms] lg:max-w-none">
-          <div className="rotate-[1.2deg] rounded-lg border border-brass/50 bg-wood-dark p-2 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8),0_0_0_6px_rgb(201_164_92/0.08)]">
-            <Image
-              src="/landing/ecran-partie.webp"
-              alt={props.screenshotAlt}
-              width={1280}
-              height={990}
-              priority
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="h-auto w-full rounded"
-            />
+          <div className="mx-auto w-[min(72%,19rem)] rotate-[1.5deg] rounded-[2.1rem] border border-brass/50 bg-ink-2 p-2 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8),0_0_0_6px_rgb(201_164_92/0.08)] lg:w-full lg:rotate-[1.2deg] lg:rounded-lg lg:bg-wood-dark">
+            <GameScreenshot alt={props.screenshotAlt} />
           </div>
 
           {session && (
