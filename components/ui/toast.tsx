@@ -1,10 +1,13 @@
 /**
  * PASTFOLIO - UI COMPONENT: ToastContainer
- * Container pour afficher les notifications toast
+ * Notifications empilées : la dernière devant, les précédentes en retrait derrière
+ * elle (plusieurs séances closes d'affilée ne remplissent plus l'écran).
+ * Survol, focus ou toucher : la pile se déplie pour tout relire.
  */
 
 'use client';
 
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useToastStore } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils/cn';
 import { useI18n } from '@/lib/i18n/client';
@@ -13,18 +16,93 @@ import { useI18n } from '@/lib/i18n/client';
 // COMPONENT
 // ==========================================
 
+/** Cartes visibles derrière la première quand la pile est repliée */
+const PEEK = 2;
+/** Décalage de chaque carte en retrait (px) et écart une fois dépliée */
+const PEEK_OFFSET = 10;
+const GAP = 8;
+
 export function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
+  const [expanded, setExpanded] = useState(false);
+  const heights = useRef(new Map<string, number>());
+  const [, forceRender] = useState(0);
+
+  // La plus récente devant
+  const stack = [...toasts].reverse();
+
+  const measure = useCallback((id: string, el: HTMLDivElement | null) => {
+    if (!el) return;
+    const h = el.offsetHeight;
+    if (heights.current.get(id) !== h) {
+      heights.current.set(id, h);
+      forceRender((n) => n + 1);
+    }
+  }, []);
+
+  // Oublie les hauteurs des notifications parties ; replie la pile quand il en reste une
+  useLayoutEffect(() => {
+    const ids = new Set(toasts.map((t) => t.id));
+    for (const id of heights.current.keys()) if (!ids.has(id)) heights.current.delete(id);
+    if (toasts.length <= 1) setExpanded(false);
+  }, [toasts]);
+
+  const heightOf = (id: string) => heights.current.get(id) ?? 64;
+  const frontHeight = stack.length ? heightOf(stack[0].id) : 0;
+  const open = expanded && stack.length > 1;
+
+  let offset = 0;
+  const layout = stack.map((toast, index) => {
+    const y = open ? offset : index * PEEK_OFFSET;
+    offset += heightOf(toast.id) + GAP;
+    return { toast, index, y };
+  });
+  const stackHeight = open
+    ? offset - GAP
+    : frontHeight + Math.min(stack.length - 1, PEEK) * PEEK_OFFSET;
 
   return (
-    <div
-      className="pointer-events-none fixed right-4 top-4 z-[100] flex flex-col gap-2"
-      role="status"
-      aria-live="polite"
-    >
-      {toasts.map((toast) => (
-        <Toast key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
-      ))}
+    <div className="pointer-events-none fixed right-4 top-4 z-[100]" role="status" aria-live="polite">
+      <div
+        className={cn('relative w-[min(400px,calc(100vw-2rem))] transition-[height] duration-300', stack.length && 'pointer-events-auto')}
+        style={{ height: stackHeight }}
+        onMouseEnter={() => setExpanded(true)}
+        onMouseLeave={() => setExpanded(false)}
+        onFocus={() => setExpanded(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setExpanded(false);
+        }}
+        // Téléphone : un toucher sur la pile la déplie
+        onClick={() => stack.length > 1 && setExpanded(true)}
+      >
+        {layout.map(({ toast, index, y }) => {
+          const hidden = !open && index > PEEK;
+          const behind = !open && index > 0;
+          return (
+            <div
+              key={toast.id}
+              ref={(el) => measure(toast.id, el)}
+              className={cn(
+                'absolute inset-x-0 top-0 origin-top transition-[transform,opacity] duration-300 ease-out',
+                hidden && 'pointer-events-none'
+              )}
+              style={{
+                transform: `translateY(${y}px) scale(${behind ? 1 - index * 0.05 : 1})`,
+                opacity: hidden ? 0 : 1,
+                zIndex: stack.length - index,
+              }}
+              aria-hidden={behind || undefined}
+            >
+              <Toast
+                toast={toast}
+                onClose={() => removeToast(toast.id)}
+                // En retrait : même hauteur que la première, texte masqué (pas de chevauchement illisible)
+                collapsedHeight={behind ? frontHeight : undefined}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -40,9 +118,11 @@ interface ToastProps {
     message: string;
   };
   onClose: () => void;
+  /** Carte en retrait dans la pile : hauteur imposée, contenu masqué */
+  collapsedHeight?: number;
 }
 
-function Toast({ toast, onClose }: ToastProps) {
+function Toast({ toast, onClose, collapsedHeight }: ToastProps) {
   const { m } = useI18n();
   // Colors
   const colors = {
@@ -103,11 +183,13 @@ function Toast({ toast, onClose }: ToastProps) {
     <div
       className={cn(
         'flex items-center gap-3 rounded border border-line border-l-4 bg-ink-3 p-4 shadow-lift',
-        'pointer-events-auto animate-rise',
-        'w-[min(400px,calc(100vw-2rem))]',
+        'pointer-events-auto animate-rise overflow-hidden',
+        'w-full',
         colors[toast.type]
       )}
+      style={collapsedHeight ? { height: collapsedHeight } : undefined}
     >
+      <div className={cn('flex flex-1 items-center gap-3 transition-opacity duration-200', collapsedHeight && 'opacity-0')}>
       {/* Icon */}
       <div className={cn('flex-shrink-0', iconColors[toast.type])}>{icons[toast.type]}</div>
 
@@ -129,6 +211,7 @@ function Toast({ toast, onClose }: ToastProps) {
           />
         </svg>
       </button>
+      </div>
     </div>
   );
 }
